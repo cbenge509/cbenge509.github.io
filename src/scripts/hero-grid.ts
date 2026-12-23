@@ -87,7 +87,11 @@ function start(canvas: HTMLCanvasElement, caption: HTMLElement): void {
   };
 
   /** Keep the caption as tall as its longer sentence, so swapping them moves nothing below. */
+  let captionWidth = -1;
   const holdCaption = () => {
+    // Only a change of width can change how the sentences wrap.
+    if (caption.clientWidth === captionWidth) return;
+    captionWidth = caption.clientWidth;
     const now = caption.textContent;
     caption.style.minHeight = '';
     let tallest = 0;
@@ -141,7 +145,11 @@ function start(canvas: HTMLCanvasElement, caption: HTMLElement): void {
   new ResizeObserver(resize).observe(canvas);
   // Zooming changes the pixel ratio without always changing the canvas's own width.
   window.addEventListener('resize', resize);
-  void document.fonts.ready.then(resize);
+  // The web font can wrap differently from the fallback it replaces.
+  void document.fonts.ready.then(() => {
+    captionWidth = -1;
+    resize();
+  });
   new MutationObserver(() => {
     readColors();
     paint();

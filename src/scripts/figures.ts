@@ -30,7 +30,12 @@ const holdHeight = (
   show: (state: number) => void,
 ) => {
   if (still) return;
+  let width = -1;
   const measure = () => {
+    // Only a change of width can change how the text wraps. Phones fire
+    // resize on every scroll that hides the address bar; skip those.
+    if (el.clientWidth === width) return;
+    width = el.clientWidth;
     const now = [...el.childNodes];
     el.style.minHeight = '';
     let tallest = 0;
@@ -43,7 +48,11 @@ const holdHeight = (
   };
   measure();
   window.addEventListener('resize', measure);
-  void document.fonts.ready.then(measure);
+  // The web font can wrap differently from the fallback it replaces.
+  void document.fonts.ready.then(() => {
+    width = -1;
+    measure();
+  });
 };
 
 each('typo', figure => {
