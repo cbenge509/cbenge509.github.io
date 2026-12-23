@@ -6,7 +6,8 @@
         "http://localhost/",
         "http://localhost/projects/",
         "http://localhost/about/",
-        "http://localhost/publications/"
+        "http://localhost/publications/",
+        "http://localhost/projects/social-media-intelligence/"
       ],
       "numberOfRuns": 3,
       "settings": {

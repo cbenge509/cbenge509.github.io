@@ -23,9 +23,10 @@ const {papers, class: className, ...attrs} = Astro.props;
         <Image
           src={paper.data.firstPage}
           alt={paper.data.title}
-          widths={[260, 520]}
+          widths={[260, 340, 520]}
           sizes="(min-width: 861px) 260px, 170px"
           loading="eager"
+          fetchpriority={i === 0 ? 'high' : 'auto'}
         />
       </a>
     ))
