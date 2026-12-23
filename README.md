@@ -1,232 +1,112 @@
 # cbenge509.github.io
 
-**Personal portfolio for Cris Benge** — AI Researcher, builder, and technology leader.
-This project contains a well-crafted static site built with Astro 5, Tailwind CSS v4, and TypeScript in strict mode built with GitHub.IO deployment in mind.
-
 [![Build and Deploy](https://github.com/cbenge509/cbenge509.github.io/actions/workflows/deploy.yml/badge.svg)](https://github.com/cbenge509/cbenge509.github.io/actions/workflows/deploy.yml)
-[![Coverage](https://img.shields.io/badge/coverage-90%25+-brightgreen?style=flat&logo=vitest&logoColor=white)](https://github.com/cbenge509/cbenge509.github.io)
-[![Lighthouse Performance](https://img.shields.io/badge/performance-100-brightgreen?style=flat&logo=lighthouse&logoColor=white)](https://cbenge509.github.io)
-[![Lighthouse Accessibility](https://img.shields.io/badge/accessibility-100-brightgreen?style=flat&logo=lighthouse&logoColor=white)](https://cbenge509.github.io)
-[![Lighthouse Best Practices](https://img.shields.io/badge/best%20practices-100-brightgreen?style=flat&logo=lighthouse&logoColor=white)](https://cbenge509.github.io)
-[![Lighthouse SEO](https://img.shields.io/badge/SEO-100-brightgreen?style=flat&logo=lighthouse&logoColor=white)](https://cbenge509.github.io)
-[![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?style=flat&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![Astro](https://img.shields.io/badge/Astro-5.x-BC52EE?style=flat&logo=astro&logoColor=white)](https://astro.build)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-**[View Live Site →](https://cbenge509.github.io)**
+This is the code for my personal site, [cbenge509.github.io](https://cbenge509.github.io). I lead a team at Google, and I still like to build things myself. The site shows some of that work: projects, papers and patents, and a little about how I got here.
 
-<p align="center">
-  <img src="docs/screenshot.png" alt="Portfolio Screenshot" width="800" />
-</p>
+![The homepage in the light theme](docs/screenshot.png)
 
----
+I kept it small and easy to check. It is a static site with no tracking, and it makes no requests to other servers. All the text is there with JavaScript turned off.
 
-## About
+## What's in it
 
-This isn't just a portfolio — it's a reference implementation of modern static site architecture. Built with Astro 5's content collections, Tailwind CSS v4's new CSS-based configuration, and TypeScript in strict mode throughout. Every component is tested, every color meets WCAG AA contrast ratios, and the entire CI pipeline enforces quality gates before deployment.
+- Four main pages: home (`/`), Work (`/projects/`), Papers (`/publications/`) and About (`/about/`).
+- Eight project pages under `/projects/`, all built from one layout and one content file each.
+- A light theme and a dark theme. The site follows your system setting. The button in the header switches it, and your browser remembers the choice.
+- Small moving figures, one per idea. Each is drawn in its finished state in the HTML, and a script then animates it while it is on screen. With reduced motion turned on, nothing moves. With JavaScript off, the figures hold still and the homepage dot grid is hidden.
 
-## Features
+### Built with
 
-| | Feature | Description |
-|---|---------|-------------|
-| 📚 | **Content Collections** | 6 Zod-validated collections: projects, publications, patents, education, certifications, awards |
-| 🌓 | **Dark Mode** | System-aware with manual toggle, FOUC prevention via inline script |
-| 📱 | **Responsive Design** | Mobile-first approach with fluid typography using `clamp()` |
-| ♿ | **Accessible** | WCAG AA compliant, keyboard navigable, reduced motion support |
-| 🧪 | **90%+ Coverage** | Unit tests with Vitest, E2E with Playwright across 3 browsers |
-| 🚀 | **Lighthouse 100s** | Performance, Accessibility, Best Practices, SEO |
-| 🔒 | **Security Scanning** | npm audit + Semgrep SAST in CI pipeline |
-| 🔤 | **Self-Hosted Fonts** | Privacy-respecting, performance-optimized via @fontsource |
+- [Astro](https://astro.build) 7, as a static site
+- [Tailwind CSS](https://tailwindcss.com) 4, configured in CSS in `src/styles/global.css`
+- TypeScript in strict mode
+- [Vitest](https://vitest.dev) for unit tests and [Playwright](https://playwright.dev) for browser tests
+- [gts](https://github.com/google/gts) (Google TypeScript Style) for lint and formatting
+- One typeface, Onest, served from the site
 
----
-
-## Tech Stack
-
-| Category | Technology | Why |
-|----------|------------|-----|
-| **Framework** | [Astro 5.x](https://astro.build) | Static generation, content collections, zero JS by default |
-| **Styling** | [Tailwind CSS v4](https://tailwindcss.com) | CSS-native `@theme` config via `@tailwindcss/vite` |
-| **Language** | [TypeScript](https://www.typescriptlang.org) | Strict mode, no `any` types allowed |
-| **Unit Testing** | [Vitest](https://vitest.dev) | Co-located tests, AstroContainer API |
-| **E2E Testing** | [Playwright](https://playwright.dev) | Chromium, Firefox, WebKit coverage |
-| **Linting** | [gts](https://github.com/google/gts) | Google TypeScript Style for consistency |
-| **CI/CD** | [GitHub Actions](https://github.com/features/actions) | Multi-stage pipeline with quality gates |
-| **Hosting** | [GitHub Pages](https://pages.github.com) | Automated deployment on merge to master |
-
----
-
-## Architecture
-
-### Project Structure
+### Where things are
 
 ```
 src/
-├── components/       # Astro components with co-located *.test.ts files
-├── content/          # Content collections (Zod-validated schemas)
-│   ├── projects/     # Portfolio projects (Markdown)
-│   ├── publications/ # Academic papers (Markdown)
-│   ├── patents/      # Patent filings (Markdown)
-│   ├── education/    # Degrees (YAML)
-│   ├── certifications/ # Professional certs (YAML)
-│   └── awards/       # Competition wins (YAML)
-├── layouts/          # BaseLayout with dark mode, SEO, analytics
-├── styles/           # Tailwind v4 design system (@theme tokens)
-├── utils/            # Utilities (cn.ts for class merging)
-└── types/            # TypeScript type definitions
-e2e/                  # Playwright E2E tests
-test/fixtures/        # Mock data for unit tests
+├── assets/images/     Pictures, optimized at build time
+├── components/        Page parts, each with a test beside it
+│   └── figures/       One component per figure
+├── content/           Projects, papers, awards and certifications as YAML
+├── content.config.ts  The schemas those files must match
+├── data/              Profile facts, the career timeline, the code calendar
+├── layouts/           BaseLayout.astro, the frame every page shares
+├── pages/             One file per address
+├── scripts/           Header, hero grid and figure motion
+├── styles/global.css  Colors, type and the focus ring
+└── utils/figures/     The maths that places dots, as pure functions
+e2e/                   Browser tests
+test/                  The content test and a test helper
+public/                Files served as they are, such as the paper PDFs
 ```
 
-### Content Collections
+## Run it
 
-| Collection | Type | Description |
-|------------|------|-------------|
-| `projects` | Content (MD) | Portfolio projects with categories: leader, builder, winner, research |
-| `publications` | Content (MD) | Academic papers with authors, venue, abstract |
-| `patents` | Content (MD) | Patent filings with status tracking |
-| `education` | Data (YAML) | Degrees and institutions |
-| `certifications` | Data (YAML) | Professional certifications by category |
-| `awards` | Data (YAML) | Competition and professional awards |
-
-### Design System
-
-The design system lives in `src/styles/global.css` using Tailwind v4's CSS-native configuration:
-
-```css
-@theme {
-  /* Semantic color tokens */
-  --color-bg: #ffffff;
-  --color-bg-dark: #0a0a0a;
-  --color-accent: #2563eb;
-  --color-accent-dark: #3b82f6;
-
-  /* Typography */
-  --font-display: 'Space Grotesk', system-ui, sans-serif;
-  --font-sans: 'Inter', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
-
-  /* Transitions */
-  --transition-fast: 150ms;
-  --transition-medium: 300ms;
-}
-```
-
-**Custom utilities:** `.focus-ring` for accessible focus states, `.text-display-lg` for responsive headlines, `.prose` for long-form content.
-
----
-
-## Quality & Testing
-
-### Testing Strategy
-
-```
-┌─────────────────────────────────────────────────────────────┐
-│  Unit Tests (Vitest)          │  E2E Tests (Playwright)     │
-├───────────────────────────────┼─────────────────────────────┤
-│  • Co-located with components │  • Cross-browser coverage   │
-│  • AstroContainer API         │  • Chromium, Firefox, WebKit│
-│  • 90% coverage threshold     │  • Accessibility assertions │
-│  • Fast, isolated             │  • Visual regression ready  │
-└───────────────────────────────┴─────────────────────────────┘
-```
-
-**Component Testing Pattern:**
-```typescript
-import { experimental_AstroContainer as AstroContainer } from 'astro/container';
-
-const container = await AstroContainer.create();
-const result = await container.renderToString(Hero, {
-  props: { title: 'Hello World' }
-});
-expect(result).toContain('Hello World');
-```
-
-### CI Pipeline
-
-```
-┌──────────────┐    ┌──────────────┐    ┌──────────────┐    ┌──────────────┐
-│   Security   │    │    Lint &    │    │   Build &    │    │   E2E &      │
-│  npm audit   │───▶│  Type Check  │───▶│  Unit Tests  │───▶│  Lighthouse  │───▶ Deploy
-│   Semgrep    │    │     gts      │    │    Vitest    │    │  Playwright  │
-└──────────────┘    └──────────────┘    └──────────────┘    └──────────────┘
-```
-
-### Code Quality Enforcement
-
-- **TypeScript strict mode** — No `any` types, strict null checks
-- **Google TypeScript Style** — Consistent formatting via gts
-- **Pre-commit hooks** — Lint, format check, security scan before every commit
-- **Branch protection** — All CI checks must pass before merge
-
----
-
-## Performance & Accessibility
-
-### Lighthouse Scores
-
-| Performance | Accessibility | Best Practices | SEO |
-|:-----------:|:-------------:|:--------------:|:---:|
-| 💯 100 | 💯 100 | 💯 100 | 💯 100 |
-
-### Accessibility Features
-
-| Feature | Implementation |
-|---------|----------------|
-| **Color Contrast** | WCAG AA compliant — all ratios documented in design system |
-| **Keyboard Navigation** | Visible `.focus-ring` on all interactive elements |
-| **Touch Targets** | 44px minimum for buttons and links |
-| **Reduced Motion** | `@media (prefers-reduced-motion)` disables all animations |
-| **Semantic HTML** | Proper heading hierarchy, landmarks, ARIA where needed |
-| **Dark Mode** | Respects `prefers-color-scheme`, with manual override |
-
-### Performance Optimizations
-
-| Optimization | Impact |
-|--------------|--------|
-| **Zero JS by default** | Only `ThemeToggle` component hydrates client-side |
-| **Self-hosted fonts** | @fontsource eliminates third-party requests |
-| **Static generation** | No server runtime, pure HTML/CSS/JS |
-| **Image optimization** | Astro Image component with lazy loading |
-| **Font subsetting** | Only required weights loaded |
-
----
-
-## Local Development
+You need Node 22 or newer. CI uses Node 22.
 
 ```bash
-# Clone the repository
 git clone https://github.com/cbenge509/cbenge509.github.io.git
 cd cbenge509.github.io
-
-# Install dependencies
 npm install
 
-# Start development server (http://localhost:4321)
-npm run dev
-
-# Run unit tests
-npm test
-
-# Run E2E tests (all browsers)
-npm run test:e2e
-
-# Build for production
-npm run build
-
-# Preview production build
-npm run preview
+npm run dev        # development server at http://localhost:4321
+npm run build      # build the site into dist/
+npm run preview    # serve the built site
 ```
 
----
+## Tests and checks
+
+```bash
+npm run lint             # gts lint
+npm run check            # gts formatting check
+npm run test             # unit tests, watching for changes
+npm run test:coverage    # unit tests once, with coverage
+npm run test:e2e         # browser tests in Chromium, Firefox and WebKit
+npx playwright test --project=chromium    # one browser
+```
+
+The browser tests build the site and start a preview server on port 4321 by themselves. If something is already listening on that port, they use it. To test a site that is already running, such as the live one, set `BASE_URL`:
+
+```bash
+BASE_URL=https://cbenge509.github.io npx playwright test --project=chromium
+```
+
+What the tests cover:
+
+- Unit tests render every component and check the figure maths and the content files. Coverage must stay at 90% or more for statements, branches, functions and lines. Pages, browser scripts and content files are left out of that number, because the browser tests cover them.
+- Browser tests load every page in both themes, on a desktop and a phone screen. They check for script errors, broken links and pictures, sideways scrolling, requests to other servers, and accessibility problems that [axe](https://github.com/dequelabs/axe-core) can find. They also check the theme button, the header, keyboard use, touch target sizes, page titles and share tags, the old addresses that redirect, and that figures move only when they should.
+
+A pre-commit hook runs the lint and formatting checks. It also runs `npm audit` and Semgrep, if Semgrep is installed, but those two only warn.
+
+## Accessibility
+
+Three things are checked automatically on every page, in both themes:
+
+- Text contrast meets WCAG AA.
+- Every link and button can be reached by keyboard and shows a focus outline.
+- axe reports no violations.
+
+The figures loop and have no pause button, which WCAG 2.2.2 asks for, so I don't claim full WCAG AA. With reduced motion turned on, they don't move at all.
+
+## How it deploys
+
+GitHub Actions runs `.github/workflows/deploy.yml` on every pull request and on every push to `master`:
+
+1. `npm audit` for high and critical advisories in production dependencies, a Semgrep scan, lint, formatting and a type check.
+2. The build, and the unit tests with coverage.
+3. The browser tests in Chromium, Firefox and WebKit, and Lighthouse on five pages.
+4. On a push to `master` only, and only if everything above passed, the built site is published to the `gh-pages` branch, which GitHub Pages serves.
+
+Lighthouse runs three times per page and fails the build if any of these is missed: a score of 90 or more for performance, accessibility, best practices and SEO, first contentful paint within 2 seconds, largest contentful paint within 2.5 seconds, layout shift of 0.1 or less, and a page weight of 1 MB or less. The limits are in `lighthouserc.json`.
+
+## Adding content
+
+Projects, papers, awards and certifications are YAML files in `src/content/`. [docs/content-guide.md](docs/content-guide.md) explains how to add each kind and how to refresh the code calendar.
 
 ## License
 
-MIT License — feel free to use this as inspiration for your own portfolio.
-
----
-
-<p align="center">
-  Built with <a href="https://astro.build">Astro</a> ·
-  Styled with <a href="https://tailwindcss.com">Tailwind CSS</a> ·
-  Deployed on <a href="https://pages.github.com">GitHub Pages</a>
-</p>
+MIT, as declared in `package.json`.
