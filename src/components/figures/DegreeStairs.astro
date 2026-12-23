@@ -33,10 +33,17 @@ import {DEGREES} from '../../data/profile';
 </div>
 
 <style>
+  /* Sizes follow the figure's own width, not the window's: it is narrow on
+     phones and again on small desktop windows, where it shares the row. */
+  [data-fig='stairs'] {
+    container-type: inline-size;
+  }
+  /* Steps wait 24px to the right before they slide in; clip that so the page can't scroll sideways. */
   .stairs {
     position: relative;
     height: 392px;
     border-bottom: 3px solid var(--fig-off);
+    overflow-x: clip;
   }
   /* Each step is 86px tall and starts further right and higher than the last. */
   .step {
@@ -108,7 +115,7 @@ import {DEGREES} from '../../data/profile';
       left 0.7s linear,
       bottom 0.7s cubic-bezier(0.3, 1.9, 0.5, 1);
   }
-  @media (min-width: 861px) {
+  @container (min-width: 420px) {
     .step {
       padding: 0 20px;
     }

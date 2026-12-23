@@ -30,11 +30,26 @@ test.describe('header', () => {
     await expect.poll(() => top(page)).toBe(0);
   });
 
-  test('comes back when a link in it takes keyboard focus', async ({page}) => {
+  test('comes back when a link in it takes keyboard focus', async ({
+    page,
+    browserName,
+  }) => {
     await scrollTo(page, 600);
     await expect.poll(() => top(page)).toBeLessThan(-40);
-    await header(page).getByRole('link', {name: 'Work'}).focus();
+    // Safari only tabs to links with Option held down.
+    const tab = browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
+    await page.keyboard.press(tab); // the skip link
+    await page.keyboard.press(tab); // the first header link
+    await expect(header(page).getByRole('link', {name: 'Work'})).toBeFocused();
     await expect.poll(() => top(page)).toBe(0);
+  });
+
+  test('still leaves after the theme button was clicked with a mouse', async ({
+    page,
+  }) => {
+    await header(page).getByRole('button').click();
+    await scrollTo(page, 600);
+    await expect.poll(() => top(page)).toBeLessThan(-40);
   });
 
   test('keeps all three links in one row on a phone, with no menu button', async ({

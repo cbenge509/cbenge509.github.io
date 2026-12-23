@@ -66,6 +66,7 @@ Then:
 
 1. Add the page to `PAGES` in `e2e/site.ts`, with its full title (`<title> | Cris Benge`). The browser tests and the sitemap test use that list.
 2. Put any new picture in `src/assets/images/`. Paths in YAML are relative to the YAML file.
+3. Update the tests that pin the list of projects: the ids and `home` flags in `test/content.test.ts`, and the card counts in the "Work lists" test in `e2e/pages.spec.ts`.
 
 The Work page shows the `home: true` projects first, then the rest under "More".
 
@@ -106,6 +107,8 @@ order: 1 # position on the page, lowest first
 
 Sections alternate sides and background by their order, so no layout setting is needed.
 
+`test/content.test.ts` pins the list of paper ids, so add the new one there.
+
 ## Add an award or certification
 
 Create a file in `src/content/awards/` or `src/content/certifications/`. The file name is not shown; the convention is `<year>-<short-name>.yaml`.
@@ -117,6 +120,8 @@ order: 1 # position in the list, lowest first
 ```
 
 Lists are sorted by `order`, so renumber the other files if the new one goes first.
+
+Two tests pin the counts and the first and last entries: `test/content.test.ts` and `e2e/about.spec.ts`. Update them to match.
 
 ## Change the timeline
 

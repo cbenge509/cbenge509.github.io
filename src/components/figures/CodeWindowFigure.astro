@@ -19,11 +19,12 @@ const CURSOR = '\u2588';
     height: 290px;
     overflow: hidden;
     border-radius: 12px;
-    padding: 22px 18px;
+    /* Type and padding shrink below 390px so the longest line still fits. */
+    padding: 22px min(18px, 4.7vw);
     background: #0b0f0d;
     color: #d9dedb;
     font:
-      500 13px/1.55 ui-monospace,
+      500 min(13px, 3.4vw) / 1.55 ui-monospace,
       Consolas,
       monospace;
     white-space: pre;

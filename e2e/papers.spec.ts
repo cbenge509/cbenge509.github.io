@@ -77,3 +77,66 @@ test('with motion on, a paper figure changes its caption while on screen', async
     )
     .toBe(3);
 });
+
+for (const figure of ['ticket', 'vm']) {
+  test(`on a phone with motion on, the ${figure} caption changes without moving the page`, async ({
+    page,
+  }) => {
+    test.setTimeout(40000);
+    await page.setViewportSize(PHONE);
+    await page.emulateMedia({reducedMotion: 'no-preference'});
+    await page.goto('/publications/');
+    const caption = page.locator(`[data-fig="${figure}"] [data-result]`);
+    await caption.scrollIntoViewIfNeeded();
+    const heights = new Set<number>();
+    const captions = new Set<string>();
+    for (let i = 0; i < 40; i++) {
+      heights.add(
+        await page.evaluate(() => document.documentElement.scrollHeight),
+      );
+      captions.add((await caption.textContent()) ?? '');
+      await page.waitForTimeout(300);
+    }
+    expect(captions.size).toBeGreaterThan(2);
+    expect([...heights]).toHaveLength(1);
+  });
+}
+
+test('on a phone, tabbing through the fan brings each page into view', async ({
+  page,
+  browserName,
+}) => {
+  await page.setViewportSize(PHONE);
+  await page.goto('/publications/');
+  const tab = browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
+  const fan = page.getByRole('navigation', {name: 'Jump to a paper'});
+  await fan.locator('a').first().focus();
+  for (const id of ['stim', 'ticket', 'bert', 'comp', 'vm']) {
+    const link = fan.locator(`a[href="#${id}"]`);
+    await expect(link).toBeFocused();
+    await expect(link).toBeInViewport({ratio: 0.9});
+    await page.keyboard.press(tab);
+  }
+});
+
+for (const width of [861, 960, 1024]) {
+  test(`the fan fits a ${width}px window without cropping a page`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({width, height: 800});
+    await page.goto('/publications/');
+    const boxes = await page
+      .getByRole('navigation', {name: 'Jump to a paper'})
+      .locator('a')
+      .evaluateAll(links =>
+        links.map(link => {
+          const box = link.getBoundingClientRect();
+          return [Math.floor(box.left), Math.ceil(box.right)];
+        }),
+      );
+    for (const [left, right] of boxes) {
+      expect(left).toBeGreaterThanOrEqual(0);
+      expect(right).toBeLessThanOrEqual(width);
+    }
+  });
+}

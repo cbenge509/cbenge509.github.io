@@ -46,7 +46,7 @@ public/                Files served as they are, such as the paper PDFs
 
 ## Run it
 
-You need Node 22 or newer. CI uses Node 22.
+You need Node 22.23.4 or newer, which is what Astro 7.5 asks for. CI uses the latest Node 22.
 
 ```bash
 git clone https://github.com/cbenge509/cbenge509.github.io.git

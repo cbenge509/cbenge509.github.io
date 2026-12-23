@@ -41,7 +41,25 @@ function start(canvas: HTMLCanvasElement, caption: HTMLElement): void {
     quiet = rgb('--fig-off');
   };
 
+  /**
+   * Match the bitmap to the box CSS reserved, at the current pixel ratio.
+   * Done on every paint, so zooming or moving to another screen can't leave
+   * the drawing at the wrong scale.
+   */
+  const fit = () => {
+    const ratio = window.devicePixelRatio || 1;
+    const width = Math.round(canvas.clientWidth * ratio);
+    const height = Math.round(
+      (canvas.clientWidth / shape.cols) * shape.rows * ratio,
+    );
+    if (canvas.width !== width || canvas.height !== height) {
+      canvas.width = width;
+      canvas.height = height;
+    }
+  };
+
   const paint = () => {
+    fit();
     const width = canvas.clientWidth;
     const ratio = window.devicePixelRatio || 1;
     const cell = width / shape.cols;
@@ -63,30 +81,41 @@ function start(canvas: HTMLCanvasElement, caption: HTMLElement): void {
     });
   };
 
-  /** Match the drawing to the box CSS reserved, so dots stay round at any width. */
+  const say = (few: boolean) => {
+    caption.textContent =
+      (few ? caption.dataset.few : caption.dataset.full) ?? '';
+  };
+
+  /** Keep the caption as tall as its longer sentence, so swapping them moves nothing below. */
+  const holdCaption = () => {
+    const now = caption.textContent;
+    caption.style.minHeight = '';
+    let tallest = 0;
+    for (const few of [false, true]) {
+      say(few);
+      tallest = Math.max(tallest, caption.offsetHeight);
+    }
+    caption.textContent = now;
+    caption.style.minHeight = `${tallest}px`;
+  };
+
+  /** Pick the grid for this width, then redraw. */
   const resize = () => {
     const next = desktop.matches ? WIDE : NARROW;
     if (next !== shape || dots.length === 0) {
       shape = next;
       deal();
     }
-    const width = canvas.clientWidth;
-    const ratio = window.devicePixelRatio || 1;
-    canvas.width = Math.round(width * ratio);
-    canvas.height = Math.round((width / shape.cols) * shape.rows * ratio);
+    if (!still) holdCaption();
     paint();
-  };
-
-  const say = (few: boolean) => {
-    caption.textContent =
-      (few ? caption.dataset.few : caption.dataset.full) ?? '';
   };
 
   /** Move to all dots (0) or the few (1) over `ms`, hold, then go the other way. */
   const run = (to: 0 | 1, ms: number, hold: number) => {
     const from = progress;
     const began = performance.now();
-    if (to) deal();
+    // New dots each round, but never in the middle of a fade.
+    if (to && progress === 0) deal();
     say(to === 1);
     const tick = (now: number) => {
       const u = Math.min(1, (now - began) / ms);
@@ -110,6 +139,9 @@ function start(canvas: HTMLCanvasElement, caption: HTMLElement): void {
   resize();
 
   new ResizeObserver(resize).observe(canvas);
+  // Zooming changes the pixel ratio without always changing the canvas's own width.
+  window.addEventListener('resize', resize);
+  void document.fonts.ready.then(resize);
   new MutationObserver(() => {
     readColors();
     paint();

@@ -53,10 +53,65 @@ test.describe('with motion allowed', () => {
       ]);
   });
 
-  test('the hero grid thins out, then fills again', async ({page}) => {
+  test('the hero grid repaints while it runs', async ({page}) => {
     await page.goto('/');
     const first = await picture(page);
     await expect.poll(() => picture(page), {timeout: 4000}).not.toBe(first);
+  });
+});
+
+test.describe('with motion allowed, nothing around a figure moves', () => {
+  test.beforeEach(async ({page}) => {
+    await page.emulateMedia({reducedMotion: 'no-preference'});
+  });
+
+  test('the typo card keeps its dots in place while the sentence changes', async ({
+    page,
+  }) => {
+    await page.setViewportSize(DESKTOP);
+    await page.goto('/');
+    const card = page.locator(typoCard).first();
+    await card.scrollIntoViewIfNeeded();
+    const tops = new Set<number>();
+    const ratings = new Set<string>();
+    for (let i = 0; i < 40; i++) {
+      tops.add(
+        Math.round(
+          await card
+            .locator('i')
+            .first()
+            .evaluate(
+              el =>
+                el.getBoundingClientRect().top -
+                (el.closest('[data-fig]')?.getBoundingClientRect().top ?? 0),
+            ),
+        ),
+      );
+      ratings.add((await card.locator('[data-rating]').textContent()) ?? '');
+      await page.waitForTimeout(250);
+    }
+    expect(ratings.size).toBe(3);
+    expect([...tops]).toHaveLength(1);
+  });
+
+  test('the hero caption changes without moving the page at 540px', async ({
+    page,
+  }) => {
+    await page.setViewportSize({width: 540, height: 900});
+    await page.goto('/');
+    const heights = new Set<number>();
+    const captions = new Set<string>();
+    for (let i = 0; i < 36; i++) {
+      heights.add(
+        await page.evaluate(() => document.documentElement.scrollHeight),
+      );
+      captions.add(
+        (await page.locator('[data-hero-caption]').textContent()) ?? '',
+      );
+      await page.waitForTimeout(250);
+    }
+    expect(captions.size).toBe(2);
+    expect([...heights]).toHaveLength(1);
   });
 });
 
@@ -90,6 +145,37 @@ test.describe('with reduced motion', () => {
     await expect.poll(() => picture(page)).not.toBe(light);
   });
 
+  test('the hero grid redraws at full sharpness after the pixel ratio changes', async ({
+    page,
+    browserName,
+  }) => {
+    test.skip(
+      browserName !== 'chromium',
+      'changing the pixel ratio of an open page needs the Chromium debugging protocol',
+    );
+    await page.setViewportSize(DESKTOP);
+    await page.goto('/');
+    const session = await page.context().newCDPSession(page);
+    await session.send('Emulation.setDeviceMetricsOverride', {
+      ...DESKTOP,
+      deviceScaleFactor: 2,
+      mobile: false,
+    });
+    await page
+      .getByRole('button', {name: 'Switch between light and dark'})
+      .click();
+    await expect
+      .poll(() =>
+        page
+          .locator(canvas)
+          .evaluate(
+            (el: HTMLCanvasElement) =>
+              el.width / (el.clientWidth * window.devicePixelRatio),
+          ),
+      )
+      .toBeCloseTo(1, 1);
+  });
+
   test('the hero grid keeps its shape when the window narrows', async ({
     page,
   }) => {
@@ -119,6 +205,26 @@ test.describe('with JavaScript off', () => {
     test(`${path} still shows its heading`, async ({page}) => {
       await page.goto(path);
       await expect(page.locator('h1')).toBeVisible();
+    });
+  }
+
+  for (const {path} of PAGES) {
+    test(`${path} has the same words as with scripts on`, async ({
+      page,
+      browser,
+      baseURL,
+    }) => {
+      await page.goto(path);
+      const withScripts = await browser.newPage({
+        baseURL,
+        reducedMotion: 'reduce',
+      });
+      await withScripts.goto(path);
+      const words = (text: string) => text.replace(/\s+/g, ' ').trim();
+      expect(words(await page.locator('body').innerText())).toBe(
+        words(await withScripts.locator('body').innerText()),
+      );
+      await withScripts.close();
     });
   }
 

@@ -30,7 +30,8 @@ const rowClass =
   class:list={[
     'sticky top-0 z-[8] bg-bg/[.88] backdrop-blur-[12px] dark:bg-bg-dark/[.88]',
     'transition-[transform,box-shadow,background-color] duration-[350ms] ease-[ease]',
-    'data-[away]:not-focus-within:-translate-y-[101%]',
+    // Keyboard focus inside brings it back; a mouse click on the theme button doesn't pin it.
+    'data-[away]:not-has-[:focus-visible]:-translate-y-[101%]',
     'data-[up]:shadow-[0_1px_0_var(--color-border)] dark:data-[up]:shadow-[0_1px_0_var(--color-border-dark)]',
     className,
   ]}

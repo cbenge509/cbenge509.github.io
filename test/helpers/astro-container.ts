@@ -39,10 +39,3 @@ export async function renderComponent<T>(
     options,
   );
 }
-
-/**
- * Reset the container instance (useful for test isolation if needed).
- */
-export function resetTestContainer(): void {
-  containerInstance = null;
-}

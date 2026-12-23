@@ -36,13 +36,28 @@ for (const {path} of PAGES) {
     }
   }
 
-  test(`${path} fits a 320px screen`, async ({page}) => {
+  test(`${path} never scrolls sideways, from phone to desktop widths`, async ({
+    page,
+  }) => {
     await page.setViewportSize({width: 320, height: 640});
     await page.emulateMedia({colorScheme: 'light', reducedMotion: 'reduce'});
     await page.goto(path);
     await scrollThrough(page);
-    expect(await overflow(page)).toBeLessThanOrEqual(0);
+    for (const width of [320, 360, 600, 861, 960, 1024, 1280]) {
+      await page.setViewportSize({width, height: 800});
+      expect(await overflow(page), `at ${width}px`).toBeLessThanOrEqual(0);
+    }
   });
+
+  for (const width of [320, 390]) {
+    test(`${path} fits a ${width}px screen with motion on`, async ({page}) => {
+      await page.setViewportSize({width, height: 700});
+      await page.emulateMedia({reducedMotion: 'no-preference'});
+      await page.goto(path);
+      await scrollThrough(page);
+      expect(await overflow(page)).toBeLessThanOrEqual(0);
+    });
+  }
 }
 
 test('every internal link and anchor leads somewhere', async ({

@@ -5,7 +5,8 @@ export type Step = readonly [waitMs: number, show: () => void];
  * Runs a figure's steps forever, but only while at least 35% of it is on screen.
  * With reduced motion it does nothing, because the page already shows the
  * finished state. Otherwise it shows the first step at once, so the figure
- * starts from its beginning when it scrolls into view.
+ * starts from its beginning the first time it scrolls into view. After that
+ * it pauses off screen and carries on from where it stopped.
  */
 export function loop(el: Element, steps: readonly Step[]): void {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;

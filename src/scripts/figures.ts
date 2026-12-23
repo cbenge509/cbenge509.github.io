@@ -19,6 +19,33 @@ const each = (name: string, start: (figure: HTMLElement) => void) =>
 
 const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/**
+ * Keeps an element as tall as its tallest state while its figure moves, so
+ * swapping text never pushes anything around. `show` puts state i into it.
+ * Still pages are left alone: they only ever show one state.
+ */
+const holdHeight = (
+  el: HTMLElement,
+  states: number,
+  show: (state: number) => void,
+) => {
+  if (still) return;
+  const measure = () => {
+    const now = [...el.childNodes];
+    el.style.minHeight = '';
+    let tallest = 0;
+    for (let state = 0; state < states; state++) {
+      show(state);
+      tallest = Math.max(tallest, el.offsetHeight);
+    }
+    el.replaceChildren(...now);
+    el.style.minHeight = `${tallest}px`;
+  };
+  measure();
+  window.addEventListener('resize', measure);
+  void document.fonts.ready.then(measure);
+};
+
 each('typo', figure => {
   const posts = JSON.parse(figure.dataset.posts ?? '[]') as {
     before: string;
@@ -26,15 +53,20 @@ each('typo', figure => {
     after: string;
     rating: number;
   }[];
-  const post = figure.querySelector('[data-post]');
+  const post = figure.querySelector<HTMLElement>('[data-post]');
   const rating = figure.querySelector('[data-rating]');
   const dots = [...figure.querySelectorAll('i')];
   if (!post || !rating) return;
-  const show = (i: number) => {
-    const {before, mark, after, rating: score} = posts[i];
+  const write = (i: number) => {
+    const {before, mark, after} = posts[i];
     const marked = document.createElement('u');
     marked.textContent = mark;
     post.replaceChildren(before, ...(mark ? [marked] : []), after);
+  };
+  holdHeight(post, posts.length, write);
+  const show = (i: number) => {
+    const score = posts[i].rating;
+    write(i);
     dots.forEach((dot, j) =>
       dot.toggleAttribute('data-lit', j < Math.round(score * 5)),
     );
@@ -86,8 +118,17 @@ each('podcast', figure => {
 
 // ---- Papers and About: figures that step through a short story with a caption.
 
-const captionsOf = (figure: HTMLElement) =>
-  JSON.parse(figure.dataset.captions ?? '[]') as string[];
+/** A figure's captions, with room held for the longest one. */
+const captionsOf = (figure: HTMLElement) => {
+  const captions = JSON.parse(figure.dataset.captions ?? '[]') as string[];
+  const result = figure.querySelector<HTMLElement>('[data-result]');
+  if (result) {
+    holdHeight(result, captions.length, i => {
+      result.textContent = captions[i];
+    });
+  }
+  return captions;
+};
 const say = (figure: HTMLElement, text: string) => {
   const result = figure.querySelector('[data-result]');
   if (result) result.textContent = text;

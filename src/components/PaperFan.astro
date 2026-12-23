@@ -16,7 +16,12 @@ interface Props extends HTMLAttributes<'nav'> {
 const {papers, class: className, ...attrs} = Astro.props;
 ---
 
-<nav aria-label="Jump to a paper" class:list={['fan', className]} {...attrs}>
+<nav
+  data-component="paper-fan"
+  aria-label="Jump to a paper"
+  class:list={['fan', className]}
+  {...attrs}
+>
   {
     papers.map((paper, i) => (
       <a href={`#${paper.id}`} class="focus-ring" style={`--i:${i}`}>
@@ -32,6 +37,19 @@ const {papers, class: className, ...attrs} = Astro.props;
     ))
   }
 </nav>
+
+<script>
+  // On phones the fan scrolls sideways. Bring a page into view when it takes focus.
+  document
+    .querySelectorAll('[data-component="paper-fan"]')
+    .forEach(fan =>
+      fan.addEventListener('focusin', event =>
+        (event.target as Element)
+          .closest('a')
+          ?.scrollIntoView({inline: 'center', block: 'nearest'}),
+      ),
+    );
+</script>
 
 <style>
   .fan {
@@ -77,10 +95,12 @@ const {papers, class: className, ...attrs} = Astro.props;
       justify-content: center;
       overflow-x: visible;
       margin: 0;
-      padding: 10px 0 84px;
+      padding: 10px 28px 84px;
     }
+    /* Pages shrink together when the window is too narrow for five at full size. */
     a {
-      flex-basis: 260px;
+      flex: 0 1 260px;
+      min-width: 0;
       margin: 0 -34px;
     }
   }
