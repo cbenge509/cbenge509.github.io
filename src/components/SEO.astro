@@ -1,28 +1,14 @@
 ---
-import {PROFILE_DATA} from '../data/profile';
+import {DEGREES, EMPLOYER, NAME, SITE_URL, SOCIAL_LINKS} from '../data/profile';
 
 /**
- * SEO component for managing page metadata, Open Graph, Twitter cards, and JSON-LD
- * Handles all SEO-related meta tags in one place
- * @example
- * ```astro
- * ---
- * import SEO from '../components/SEO.astro';
- * ---
- * <head>
- *   <SEO
- *     title="Projects"
- *     description="Portfolio projects by Cris Benge"
- *     includePersonSchema={false}
- *   />
- * </head>
- * ```
+ * Title, description, share tags and (on the homepage) the person data for search engines.
+ * @example <SEO title="Work" description="Things I've built." />
  */
 interface Props {
-  title: string;
+  /** Page name. Leave it out on the homepage, whose title is just the name. */
+  title?: string;
   description: string;
-  image?: string;
-  canonical?: string;
   noIndex?: boolean;
   includePersonSchema?: boolean;
 }
@@ -30,74 +16,48 @@ interface Props {
 const {
   title,
   description,
-  image = '/og-default.png',
-  canonical,
   noIndex = false,
   includePersonSchema = false,
 } = Astro.props;
 
-// Site configuration from centralized profile data
-const siteUrl = import.meta.env.SITE || PROFILE_DATA.siteUrl;
-const siteName = PROFILE_DATA.name;
+const fullTitle = title ? `${title} | ${NAME}` : NAME;
+// Built from the site address: Astro.url is localhost in development.
+const canonicalUrl = `${SITE_URL}${Astro.url.pathname}`;
+const image = `${SITE_URL}/og-default.png`;
 
-// Computed values
-const fullTitle = `${title} | ${siteName}`;
-const ogImage = image.startsWith('http') ? image : `${siteUrl}${image}`;
-// Use site config + pathname for canonical URL (not Astro.url.href which uses localhost in dev)
-const canonicalUrl = canonical || `${siteUrl}${Astro.url.pathname}`;
-
-// JSON-LD Person schema for the home page (built from centralized profile data)
-const personSchema = {
+const person = {
   '@context': 'https://schema.org',
   '@type': 'Person',
-  name: PROFILE_DATA.name,
-  jobTitle: PROFILE_DATA.jobTitle,
-  worksFor: {
-    '@type': 'Organization',
-    name: PROFILE_DATA.employer,
-  },
-  url: siteUrl,
-  sameAs: PROFILE_DATA.socialProfiles,
-  alumniOf: PROFILE_DATA.education.map((edu) => ({
-    '@type': 'CollegeOrUniversity',
-    name: edu.name,
-  })),
+  name: NAME,
+  worksFor: {'@type': 'Organization', name: EMPLOYER},
+  url: SITE_URL,
+  sameAs: SOCIAL_LINKS.map(link => link.href),
+  alumniOf: DEGREES.flatMap(({school}) =>
+    school ? [{'@type': 'CollegeOrUniversity', name: school}] : [],
+  ),
 };
 ---
 
-<!-- Page Title -->
 <title>{fullTitle}</title>
-
-<!-- Primary Meta Tags -->
 <meta name="description" content={description} />
 <link rel="canonical" href={canonicalUrl} />
 
-<!-- Open Graph / Facebook -->
 <meta property="og:type" content="website" />
 <meta property="og:url" content={canonicalUrl} />
 <meta property="og:title" content={fullTitle} />
 <meta property="og:description" content={description} />
-<meta property="og:image" content={ogImage} />
-<meta property="og:site_name" content={siteName} />
+<meta property="og:image" content={image} />
+<meta property="og:site_name" content={NAME} />
 
-<!-- Twitter -->
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:site" content="@cbaborern" />
-<meta name="twitter:creator" content="@cbaborern" />
-<meta name="twitter:url" content={canonicalUrl} />
 <meta name="twitter:title" content={fullTitle} />
 <meta name="twitter:description" content={description} />
-<meta name="twitter:image" content={ogImage} />
+<meta name="twitter:image" content={image} />
 
-<!-- Robots -->
 {noIndex && <meta name="robots" content="noindex,nofollow" />}
 
-<!-- JSON-LD Person Schema (home page only) -->
 {
   includePersonSchema && (
-    <script
-      type="application/ld+json"
-      set:html={JSON.stringify(personSchema)}
-    />
+    <script type="application/ld+json" set:html={JSON.stringify(person)} />
   )
 }

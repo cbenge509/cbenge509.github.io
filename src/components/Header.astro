@@ -1,0 +1,67 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+import ThemeToggle from './ThemeToggle.astro';
+import {NAME} from '../data/profile';
+
+/**
+ * Site header: the name, three links and the theme button, in one row at every width.
+ * It slides away on scroll down and returns on scroll up (see scripts/header.ts).
+ * @example <Header />
+ */
+interface Props extends HTMLAttributes<'header'> {}
+
+const {class: className, ...attrs} = Astro.props;
+
+const LINKS = [
+  {href: '/projects/', label: 'Work'},
+  {href: '/publications/', label: 'Papers'},
+  {href: '/about/', label: 'About'},
+];
+const path = Astro.url.pathname;
+const isHome = path === '/';
+const nameClass = 'mr-auto font-bold whitespace-nowrap';
+---
+
+<header
+  data-component="header"
+  class:list={[
+    'sticky top-0 z-[8] bg-bg/[.88] backdrop-blur-[12px] dark:bg-bg-dark/[.88]',
+    'transition-[transform,box-shadow,background-color] duration-[350ms] ease-[ease]',
+    'data-[away]:not-focus-within:-translate-y-[101%]',
+    'data-[up]:shadow-[0_1px_0_var(--color-border)] dark:data-[up]:shadow-[0_1px_0_var(--color-border-dark)]',
+    className,
+  ]}
+  {...attrs}
+>
+  <!-- Gap and side padding shrink below 390px so the row still fits a 320px screen. -->
+  <nav
+    aria-label="Main"
+    class="mx-auto flex max-w-[1240px] items-center gap-[min(16px,4.2vw)] px-[min(20px,5.2vw)] py-3 text-[16px] desk:gap-7 desk:px-10 desk:text-[18px]"
+  >
+    {
+      isHome ? (
+        <span class={nameClass}>{NAME}</span>
+      ) : (
+        <a href="/" class:list={[nameClass, 'focus-ring py-[10px] no-underline']}>
+          {NAME}
+        </a>
+      )
+    }
+    {
+      LINKS.map(link => (
+        <a
+          href={link.href}
+          aria-current={path === link.href ? 'page' : undefined}
+          class="focus-ring py-[10px] no-underline hover:underline aria-[current]:underline aria-[current]:decoration-accent aria-[current]:decoration-2 dark:aria-[current]:decoration-accent-dark"
+        >
+          {link.label}
+        </a>
+      ))
+    }
+    <ThemeToggle />
+  </nav>
+</header>
+
+<script>
+  import '../scripts/header';
+</script>

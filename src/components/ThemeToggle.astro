@@ -2,9 +2,8 @@
 import type {HTMLAttributes} from 'astro/types';
 
 /**
- * Theme toggle button for switching between light and dark modes
+ * Sun or moon button that switches between light and dark and remembers the choice.
  * @example <ThemeToggle />
- * @example <ThemeToggle class="ml-4" />
  */
 interface Props extends HTMLAttributes<'button'> {}
 
@@ -14,109 +13,47 @@ const {class: className, ...attrs} = Astro.props;
 <button
   data-component="theme-toggle"
   type="button"
+  aria-label="Switch between light and dark"
   class:list={[
-    'relative w-11 h-11 flex items-center justify-center cursor-pointer',
-    'focus-ring',
+    'focus-ring -mr-[11px] grid size-11 cursor-pointer place-items-center',
     className,
   ]}
-  aria-label="Currently light mode. Switch to dark mode"
   {...attrs}
 >
-  <!-- Sun icon (visible in light mode) -->
   <svg
-    xmlns="http://www.w3.org/2000/svg"
-    fill="none"
     viewBox="0 0 24 24"
-    stroke-width="1.5"
+    width="22"
+    height="22"
+    fill="none"
     stroke="currentColor"
-    class="w-6 h-6 absolute transition-opacity duration-150 dark:opacity-0"
+    stroke-width="1.8"
+    stroke-linecap="round"
+    stroke-linejoin="round"
     aria-hidden="true"
   >
     <path
-      stroke-linecap="round"
-      stroke-linejoin="round"
-      d="M12 3v2.25m6.364.386-1.591 1.591M21 12h-2.25m-.386 6.364-1.591-1.591M12 18.75V21m-4.773-4.227-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0Z"
-    ></path>
-  </svg>
-  <!-- Moon icon (visible in dark mode) -->
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    fill="none"
-    viewBox="0 0 24 24"
-    stroke-width="1.5"
-    stroke="currentColor"
-    class="w-6 h-6 absolute opacity-0 transition-opacity duration-150 dark:opacity-100"
-    aria-hidden="true"
-  >
-    <path
-      stroke-linecap="round"
-      stroke-linejoin="round"
-      d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z"
-    ></path>
+      data-icon="moon"
+      class="dark:hidden"
+      d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"></path>
+    <g data-icon="sun" class="hidden dark:inline">
+      <circle cx="12" cy="12" r="4.5"></circle>
+      <path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"
+      ></path>
+    </g>
   </svg>
 </button>
 
 <script>
-  const THEME_KEY = 'theme';
-  let memoryTheme: string | null = null; // Fallback for private browsing
-
-  // Cache localStorage availability (only check once)
-  const storageAvailable = (() => {
-    try {
-      const test = '__storage_test__';
-      localStorage.setItem(test, test);
-      localStorage.removeItem(test);
-      return true;
-    } catch {
-      return false;
-    }
-  })();
-
-  function getTheme(): string | null {
-    if (storageAvailable) {
-      return localStorage.getItem(THEME_KEY);
-    }
-    return memoryTheme;
-  }
-
-  function setTheme(theme: string): void {
-    if (storageAvailable) {
-      localStorage.setItem(THEME_KEY, theme);
-    }
-    memoryTheme = theme;
-  }
-
-  function updateAriaLabel(isDark: boolean): void {
-    const toggles = document.querySelectorAll('[data-component="theme-toggle"]');
-    const currentMode = isDark ? 'dark' : 'light';
-    const targetMode = isDark ? 'light' : 'dark';
-    toggles.forEach((toggle) => {
-      toggle.setAttribute(
-        'aria-label',
-        `Currently ${currentMode} mode. Switch to ${targetMode} mode`
-      );
-    });
-  }
-
-  function toggleTheme(): void {
-    const isDark = document.documentElement.classList.contains('dark');
-    const newTheme = isDark ? 'light' : 'dark';
-
-    document.documentElement.classList.toggle('dark', newTheme === 'dark');
-    setTheme(newTheme);
-    updateAriaLabel(newTheme === 'dark');
-  }
-
-  // Initialize - set correct aria-label on load
-  const isDarkOnLoad = document.documentElement.classList.contains('dark');
-  updateAriaLabel(isDarkOnLoad);
-
-  // Initialize memory theme from current state (for private browsing)
-  memoryTheme = getTheme() ?? (isDarkOnLoad ? 'dark' : 'light');
-
-  // Attach click handler to ALL theme toggle buttons (desktop + mobile)
-  const toggles = document.querySelectorAll('[data-component="theme-toggle"]');
-  toggles.forEach((toggle) => {
-    toggle.addEventListener('click', toggleTheme);
-  });
+  document
+    .querySelectorAll('[data-component="theme-toggle"]')
+    .forEach(button =>
+      button.addEventListener('click', () => {
+        const dark = document.documentElement.classList.toggle('dark');
+        try {
+          localStorage.setItem('theme', dark ? 'dark' : 'light');
+        } catch {
+          // Storage is refused (private browsing): the choice lasts for this page.
+        }
+      }),
+    );
 </script>

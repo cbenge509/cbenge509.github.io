@@ -1,0 +1,84 @@
+import AxeBuilder from '@axe-core/playwright';
+import {expect, test} from '@playwright/test';
+import {
+  brokenImages,
+  DESKTOP,
+  overflow,
+  PAGES,
+  PHONE,
+  scrollThrough,
+  THEMES,
+  watch,
+} from './site';
+
+for (const {path} of PAGES) {
+  for (const theme of THEMES) {
+    for (const size of [DESKTOP, PHONE]) {
+      test(`${path} is sound, ${theme} at ${size.width}`, async ({
+        page,
+        baseURL,
+      }) => {
+        await page.setViewportSize(size);
+        await page.emulateMedia({colorScheme: theme, reducedMotion: 'reduce'});
+        const {errors, thirdParty} = watch(page, baseURL);
+        const response = await page.goto(path);
+        await scrollThrough(page);
+
+        expect(response?.status()).toBe(200);
+        expect(errors).toEqual([]);
+        await expect(page.locator('main')).toHaveCount(1);
+        await expect(page.locator('h1')).toHaveCount(1);
+        expect(await overflow(page)).toBeLessThanOrEqual(0);
+        expect(await brokenImages(page)).toEqual([]);
+        expect((await new AxeBuilder({page}).analyze()).violations).toEqual([]);
+        expect(thirdParty).toEqual([]);
+      });
+    }
+  }
+
+  test(`${path} fits a 320px screen`, async ({page}) => {
+    await page.setViewportSize({width: 320, height: 640});
+    await page.emulateMedia({colorScheme: 'light', reducedMotion: 'reduce'});
+    await page.goto(path);
+    await scrollThrough(page);
+    expect(await overflow(page)).toBeLessThanOrEqual(0);
+  });
+}
+
+test('every internal link and anchor leads somewhere', async ({
+  page,
+  request,
+  baseURL,
+}) => {
+  const home = new URL(baseURL ?? 'http://localhost:4321');
+  const targets = new Set<string>();
+  for (const {path} of PAGES) {
+    await page.goto(path);
+    const hrefs = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLAnchorElement>('a[href]')].map(
+        a => a.href,
+      ),
+    );
+    for (const href of hrefs) {
+      if (new URL(href).origin === home.origin) targets.add(href);
+    }
+  }
+  expect(targets.size).toBeGreaterThan(3);
+
+  const missing: string[] = [];
+  for (const target of targets) {
+    const url = new URL(target);
+    if (url.hash) {
+      await page.goto(url.pathname);
+      const found = await page.evaluate(
+        id => document.getElementById(id) !== null,
+        decodeURIComponent(url.hash.slice(1)),
+      );
+      if (!found) missing.push(target);
+    } else {
+      const response = await request.get(url.pathname);
+      if (response.status() !== 200) missing.push(target);
+    }
+  }
+  expect(missing).toEqual([]);
+});

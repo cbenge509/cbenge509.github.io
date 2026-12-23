@@ -21,8 +21,10 @@ export default defineConfig({
   use: {
     baseURL: process.env.BASE_URL ?? 'http://localhost:4321',
     trace: 'on-first-retry',
-    // Reduce motion in tests to avoid flakiness
-    reducedMotion: 'reduce',
+    // Reduced motion by default, so nothing moves under the tests. This has to
+    // go through contextOptions: a bare `reducedMotion` here is ignored.
+    // Tests about motion switch it back on with page.emulateMedia().
+    contextOptions: {reducedMotion: 'reduce'},
   },
 
   projects: [
