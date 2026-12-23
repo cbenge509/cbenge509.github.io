@@ -1,0 +1,52 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+import {TIMELINE} from '../data/timeline';
+
+/**
+ * "How I got here": jobs on the left, a rail with one dot per year in the
+ * middle, and that stretch's degrees, papers and awards on the right.
+ * On phones the rail moves to the left edge and the notes sit under each job.
+ * @example <Timeline />
+ */
+interface Props extends HTMLAttributes<'ol'> {}
+
+const {class: className, ...attrs} = Astro.props;
+---
+
+<ol class={className} {...attrs}>
+  {
+    TIMELINE.map(stop => (
+      <li class="group grid grid-cols-[20px_1fr] gap-x-[18px] desk:grid-cols-[1fr_26px_1fr] desk:gap-10">
+        <div class="col-start-2 row-start-1 pb-1 desk:col-start-1 desk:pb-14 desk:text-right">
+          <p class="text-[16px] text-text-secondary dark:text-text-secondary-dark">
+            {stop.span}
+          </p>
+          <h3>{stop.place}</h3>
+          <p class="text-pretty">{stop.text}</p>
+        </div>
+        <div
+          aria-hidden="true"
+          class="col-start-1 row-span-2 row-start-1 flex flex-col items-center justify-around border-bg bg-border py-[6px] transition-colors duration-300 group-first:rounded-t-[13px] group-last:rounded-b-[13px] group-hover:bg-accent group-[:not(:first-child)]:border-t-[3px] dark:border-bg-dark dark:bg-border-dark dark:group-hover:bg-accent-dark desk:col-start-2 desk:row-span-1"
+        >
+          {Array.from({length: stop.years}, () => (
+            <i class="size-2 rounded-full bg-bg dark:bg-bg-dark" />
+          ))}
+        </div>
+        <div class="col-start-2 row-start-2 pt-1 pb-8 desk:col-start-3 desk:row-start-1 desk:pt-[27px] desk:pb-0">
+          {stop.notes.length > 0 && (
+            <ul>
+              {stop.notes.map(note => (
+                <li class="grid grid-cols-[52px_1fr] gap-[10px] py-[3px] text-[16px]">
+                  <span class="font-medium text-accent dark:text-accent-dark">
+                    {note.year}
+                  </span>
+                  {note.text}
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </li>
+    ))
+  }
+</ol>

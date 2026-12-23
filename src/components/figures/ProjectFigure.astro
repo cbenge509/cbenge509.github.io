@@ -1,0 +1,50 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+import type {FigureName} from '../../content.config';
+import AttentionFigure from './AttentionFigure.astro';
+import FlightsFigure from './FlightsFigure.astro';
+import KeypointsFigure from './KeypointsFigure.astro';
+import LeakFigure from './LeakFigure.astro';
+import MapFigure from './MapFigure.astro';
+import NucleiFigure from './NucleiFigure.astro';
+import PodcastFigure from './PodcastFigure.astro';
+import TypoFigure from './TypoFigure.astro';
+
+/**
+ * A project's picture or moving figure, picked by name and held in a frame.
+ * Cards use a fixed 900 by 705 frame. On project pages (`large`) pictures are
+ * fully vivid, and the dot figures take their own height.
+ * @example <ProjectFigure figure="typo" />
+ * @example <ProjectFigure figure="map" large />
+ */
+interface Props extends HTMLAttributes<'div'> {
+  figure: FigureName;
+  large?: boolean;
+}
+
+const {figure, large = false, class: className, ...attrs} = Astro.props;
+
+const FIGURES = {
+  attention: AttentionFigure,
+  typo: TypoFigure,
+  leak: LeakFigure,
+  map: MapFigure,
+  keypoints: KeypointsFigure,
+  nuclei: NucleiFigure,
+  podcast: PodcastFigure,
+  flights: FlightsFigure,
+};
+const Figure = FIGURES[figure];
+const ownHeight = large && ['typo', 'leak', 'podcast'].includes(figure);
+---
+
+<div
+  class:list={[
+    'relative overflow-hidden',
+    !ownHeight && 'aspect-[900/705] *:absolute *:inset-0 *:size-full',
+    className,
+  ]}
+  {...attrs}
+>
+  <Figure large={large} />
+</div>

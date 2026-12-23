@@ -1,0 +1,46 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+import type {CollectionEntry} from 'astro:content';
+import ProjectFigure from './figures/ProjectFigure.astro';
+
+/**
+ * A project as a card: its figure, a title that links to its page, a short
+ * paragraph and the year. The figure turns vivid when the card is hovered or
+ * holds keyboard focus.
+ * @example <ProjectCard project={project} />
+ * @example <ProjectCard project={project} heading="h2" />
+ */
+interface Props extends HTMLAttributes<'article'> {
+  project: CollectionEntry<'projects'>;
+  /** Heading level, so each page can keep its outline in order. Same size either way. */
+  heading?: 'h2' | 'h3';
+}
+
+const {
+  project,
+  heading: Heading = 'h3',
+  class: className,
+  ...attrs
+} = Astro.props;
+const {title, card, year, figure} = project.data;
+---
+
+<article
+  data-component="project-card"
+  class:list={['group', className]}
+  {...attrs}
+>
+  <ProjectFigure figure={figure} class="mb-5" />
+  <Heading class="mb-2 text-[23px] leading-[1.24] tracking-[-0.018em]">
+    <a
+      href={`/projects/${project.id}/`}
+      class="focus-ring -my-[9px] inline-block py-[9px] no-underline group-hover:underline group-hover:decoration-accent dark:group-hover:decoration-accent-dark"
+    >
+      {title}
+    </a>
+  </Heading>
+  <p>{card}</p>
+  <p class="mt-2 text-[16px] text-text-secondary dark:text-text-secondary-dark">
+    {year}
+  </p>
+</article>

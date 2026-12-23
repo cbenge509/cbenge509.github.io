@@ -1,0 +1,83 @@
+---
+import {panel} from './art';
+
+/**
+ * A sound wave of dots for the podcast project. The motion is CSS only;
+ * scripts/figures.ts switches it on while the figure is on screen.
+ * @example <PodcastFigure />
+ */
+interface Props {
+  /** On a project page: full width, no side padding. */
+  large?: boolean;
+}
+
+const {large = false} = Astro.props;
+
+/** Dots per column, left to right. */
+const HEIGHTS = [
+  2, 5, 8, 8, 6, 3, 2, 3, 3, 2, 2, 2, 2, 5, 7, 7, 5, 2, 5, 8, 9, 7, 4, 2,
+];
+---
+
+<div data-fig="podcast" aria-hidden="true" class={panel(large)}>
+  <svg viewBox="0 0 300 200">
+    {
+      HEIGHTS.map((height, i) => (
+        <g style={`--i:${i}`}>
+          {Array.from({length: height}, (_, k) => (
+            <circle
+              cx={12 + 12 * i}
+              cy={100 + (k - (height - 1) / 2) * 19}
+              r="3.8"
+            />
+          ))}
+        </g>
+      ))
+    }
+  </svg>
+</div>
+
+<style>
+  svg {
+    display: block;
+    width: 100%;
+  }
+  circle {
+    fill: var(--fig-off);
+  }
+  /* data-live: scripts are on and motion is allowed. data-running: on screen. */
+  [data-live] g {
+    animation: sway 3.4s ease-in-out infinite alternate;
+    animation-delay: calc(var(--i) * -0.43s);
+    animation-play-state: paused;
+    transform-origin: 0 100px;
+  }
+  [data-live] circle {
+    animation: pass 7s linear infinite;
+    animation-delay: calc(var(--i) * 0.16s - 7s);
+    animation-play-state: paused;
+  }
+  [data-running] g,
+  [data-running] circle {
+    animation-play-state: running;
+  }
+  @keyframes sway {
+    from {
+      transform: scaleY(0.72);
+    }
+    to {
+      transform: scaleY(1.08);
+    }
+  }
+  @keyframes pass {
+    0%,
+    38%,
+    100% {
+      fill: var(--fig-off);
+    }
+    8%,
+    24% {
+      fill: var(--fig-on);
+    }
+  }
+</style>

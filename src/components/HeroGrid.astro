@@ -1,0 +1,45 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+
+/**
+ * The homepage's dot grid and its caption. The grid thins out until only a few
+ * dots are left, holds, fills again and repeats (scripts/hero-grid.ts).
+ * The dots are decoration: their number stands for nothing.
+ * The page holds the finished caption; the canvas reserves its height, and
+ * steps aside when scripts are off.
+ * @example <HeroGrid />
+ */
+interface Props extends HTMLAttributes<'div'> {}
+
+const {class: className, ...attrs} = Astro.props;
+
+const FULL = 'A typical year at work; we build hundreds of prototypes.';
+const FEW = 'A typical year at work; only a couple dozen reach production.';
+---
+
+<div data-component="hero-grid" class={className} {...attrs}>
+  <canvas
+    data-hero-grid
+    role="img"
+    aria-label="A grid of dots that thins out until only a few are left, then fills again."
+    class="block aspect-[24/20] w-full desk:aspect-[48/10]"></canvas>
+  <noscript>
+    <style>
+      [data-hero-grid] {
+        display: none;
+      }
+    </style>
+  </noscript>
+  <p
+    data-hero-caption
+    data-full={FULL}
+    data-few={FEW}
+    class="pt-4 pb-9 text-text-secondary dark:text-text-secondary-dark desk:pb-[72px]"
+  >
+    {FEW}
+  </p>
+</div>
+
+<script>
+  import '../scripts/hero-grid';
+</script>
