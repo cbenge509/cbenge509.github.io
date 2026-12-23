@@ -82,3 +82,23 @@ test('every internal link and anchor leads somewhere', async ({
   }
   expect(missing).toEqual([]);
 });
+
+test('Work lists eight projects and two more rows that link to code', async ({
+  page,
+}) => {
+  await page.goto('/projects/');
+  const cards = page.locator('[data-component="project-card"]');
+  await expect(cards).toHaveCount(8);
+  await expect(cards.locator('h2')).toHaveCount(6);
+  await expect(cards.locator('h3')).toHaveCount(2);
+  await expect(page.locator('main h2')).toHaveCount(7);
+
+  const rows = page.locator('[data-component="more-rows"] a');
+  await expect(rows).toHaveCount(2);
+  expect(
+    await rows.evaluateAll(links => links.map(a => a.getAttribute('href'))),
+  ).toEqual([
+    'https://github.com/cbenge509/DataScienceCapstone_Oct2017',
+    'https://github.com/cbenge509/1C_Regression',
+  ]);
+});

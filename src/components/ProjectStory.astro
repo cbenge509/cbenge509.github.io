@@ -1,0 +1,76 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+import {Image} from 'astro:assets';
+import type {CollectionEntry} from 'astro:content';
+import BarChart from './BarChart.astro';
+import ProjectFigure from './figures/ProjectFigure.astro';
+
+/**
+ * A project's story: sections of paragraphs, figures, pictures and bar charts,
+ * in the order the content file lists them.
+ * @example <ProjectStory sections={project.data.sections} />
+ */
+interface Props extends HTMLAttributes<'div'> {
+  sections: CollectionEntry<'projects'>['data']['sections'];
+}
+
+const {sections, class: className, ...attrs} = Astro.props;
+---
+
+<div class:list={['max-w-[720px]', className]} {...attrs}>
+  {
+    sections.map((section, s) => (
+      <>
+        <h2 class:list={['mb-[14px] text-[30px]', s > 0 && 'mt-[52px]']}>
+          {section.title}
+        </h2>
+        {section.blocks.map((block, b) => {
+          const before = section.blocks[b - 1]?.type;
+          switch (block.type) {
+            case 'text':
+              return (
+                <p
+                  class:list={[
+                    before === 'text' && 'mt-4',
+                    before && before !== 'text' && 'mt-5',
+                  ]}
+                >
+                  {block.text}
+                </p>
+              );
+            case 'figure':
+              return (
+                <ProjectFigure figure={block.figure} large class="mt-9 mb-2" />
+              );
+            case 'image':
+              return (
+                <figure class="mt-9 border border-border bg-white p-6 text-[#333] dark:border-border-dark">
+                  <Image
+                    src={block.src}
+                    alt={block.alt}
+                    widths={[700, block.src.width]}
+                    sizes="(min-width: 861px) 670px, calc(100vw - 90px)"
+                    loading="lazy"
+                    class="block w-full"
+                  />
+                  <figcaption class="mt-[14px] text-[16px]">
+                    {block.caption}
+                  </figcaption>
+                </figure>
+              );
+            case 'bars':
+              return (
+                <BarChart
+                  label={block.label}
+                  note={block.note}
+                  start={block.start}
+                  end={block.end}
+                  rows={block.rows}
+                />
+              );
+          }
+        })}
+      </>
+    ))
+  }
+</div>

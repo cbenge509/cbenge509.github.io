@@ -61,3 +61,14 @@ test('the sitemap lists exactly the pages', async ({request}) => {
 test('the old test page is gone', async ({request}) => {
   expect((await request.get('/test-cards/')).status()).toBe(404);
 });
+
+for (const old of [
+  '/projects/college-outcomes/',
+  '/projects/crime-statistics/',
+]) {
+  test(`the old address ${old} leads to Work`, async ({page}) => {
+    await page.goto(old);
+    await expect(page).toHaveURL(/\/projects\/$/);
+    await expect(page.locator('h1')).toHaveText("Things I've built");
+  });
+}
