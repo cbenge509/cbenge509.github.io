@@ -4,6 +4,14 @@
  * `loop`, which runs them while the figure is on screen and not at all under
  * reduced motion. Text changes go through textContent and DOM nodes.
  */
+import {codeFrames} from '../utils/figures/code-window';
+import {
+  bell,
+  follow,
+  scatter,
+  team,
+  type Point,
+} from '../utils/figures/layouts';
 import {loop} from './loop';
 
 const each = (name: string, start: (figure: HTMLElement) => void) =>
@@ -159,5 +167,96 @@ each('vm', figure => {
   loop(
     figure,
     [1700, 2400, 4600].map((wait, step) => [wait, () => show(step)] as const),
+  );
+});
+
+const moveTo = (el: SVGElement, [x, y]: Point) => {
+  el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`;
+};
+
+// The code window types BASIC, runs it, clears, types assembly, and repeats.
+each('basic', figure => {
+  const screen = figure.querySelector('pre');
+  if (!screen) return;
+  loop(
+    figure,
+    codeFrames().map(
+      frame =>
+        [
+          frame.wait,
+          () => {
+            screen.dataset.program = frame.program;
+            screen.textContent = frame.text + '\u2588';
+          },
+        ] as const,
+    ),
+  );
+});
+
+// The stairs build one step at a time while the dot hops up them.
+each('stairs', figure => {
+  const steps = [...figure.querySelectorAll('[data-step]')];
+  const hop = figure.querySelector<HTMLElement>('[data-hop]');
+  if (!hop) return;
+  const show = (climbed: number) => {
+    steps.forEach((step, i) => step.toggleAttribute('data-in', i < climbed));
+    hop.style.setProperty('--c', String(climbed));
+  };
+  loop(
+    figure,
+    [1000, 1500, 1500, 1500, 4800].map(
+      (wait, climbed) => [wait, () => show(climbed)] as const,
+    ),
+  );
+});
+
+// Scattered dots fall into a bell curve.
+each('curve', figure => {
+  const dots = [...figure.querySelectorAll<SVGElement>('circle')];
+  const loose = scatter(dots.length, 9);
+  const curve = bell();
+  dots.forEach(dot =>
+    dot.style.setProperty('--w', `${Math.floor(Math.random() * 500)}ms`),
+  );
+  const show = (settled: boolean) =>
+    dots.forEach((dot, i) => {
+      moveTo(dot, settled ? curve[i] : loose[i]);
+      dot.toggleAttribute('data-lit', settled);
+    });
+  loop(figure, [
+    [2300, () => show(false)],
+    [5400, () => show(true)],
+  ]);
+});
+
+// A small team, a very big one, small teams again.
+each('teams', figure => {
+  const captions = captionsOf(figure);
+  const dots = [...figure.querySelectorAll<SVGElement>('circle')];
+  const show = (step: 0 | 1 | 2) => {
+    team(step).forEach(({at, visible, lit}, i) => {
+      moveTo(dots[i], at);
+      dots[i].style.opacity = visible ? '1' : '0';
+      dots[i].toggleAttribute('data-lit', lit);
+    });
+    say(figure, captions[step]);
+  };
+  loop(figure, [
+    [2000, () => show(0)],
+    [2900, () => show(1)],
+    [5000, () => show(2)],
+  ]);
+});
+
+// The lead moves to the next box and the teammates follow.
+each('follow', figure => {
+  const dots = [...figure.querySelectorAll<SVGElement>('circle')];
+  const show = (stop: 0 | 1 | 2 | 3) =>
+    follow(stop).forEach((point, i) => moveTo(dots[i], point));
+  loop(
+    figure,
+    ([0, 1, 2, 3] as const).map(
+      stop => [stop === 3 ? 3600 : 2700, () => show(stop)] as const,
+    ),
   );
 });

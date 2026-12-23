@@ -1,0 +1,44 @@
+---
+import {FINISHED_FRAME} from '../../utils/figures/code-window';
+
+/**
+ * A small terminal. The page holds the finished BASIC run; scripts/figures.ts
+ * types BASIC, clears, types green PC assembly, clears and repeats.
+ * It uses the system monospace font and its own dark colors in both themes.
+ * @example <CodeWindowFigure />
+ */
+const CURSOR = '\u2588';
+---
+
+<div data-fig="basic" aria-hidden="true">
+  <pre data-program={FINISHED_FRAME.program}>{FINISHED_FRAME.text + CURSOR}</pre>
+</div>
+
+<style>
+  pre {
+    height: 290px;
+    overflow: hidden;
+    border-radius: 12px;
+    padding: 22px 18px;
+    background: #0b0f0d;
+    color: #d9dedb;
+    font:
+      500 13px/1.55 ui-monospace,
+      Consolas,
+      monospace;
+    white-space: pre;
+  }
+  :global(.dark) pre {
+    background: #080f1a;
+  }
+  pre[data-program='assembly'] {
+    color: #5be39a;
+  }
+  @media (min-width: 861px) {
+    pre {
+      height: 364px;
+      padding: 26px 28px;
+      font-size: 18px;
+    }
+  }
+</style>
