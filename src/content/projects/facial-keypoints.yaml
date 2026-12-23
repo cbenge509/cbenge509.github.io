@@ -1,0 +1,52 @@
+title: "Finding facial keypoints"
+card: "Give it a small gray photo and it marks 15 points, from eyebrows to bottom lip. Built at Columbia. The score is good for second place on Kaggle's leaderboard, which had already closed."
+year: 2024
+order: 5
+home: true
+figure: "keypoints"
+lead: "Fifteen points on a face, from a photo 96 pixels wide."
+when: "Spring 2024"
+where: "Columbia University, computer vision"
+part: "I did this one on my own."
+links:
+  - label: "See the code"
+    url: "https://github.com/cbenge509/w4732_final_project"
+sections:
+  - title: "The job"
+    blocks:
+      - type: "text"
+        text: "Kaggle has a long-running challenge. Given a small gray photo, mark up to 15 points on the face, like the center of an eye or the tip of the nose. The closer your points, the better your score."
+      - type: "figure"
+        figure: "keypoints"
+  - title: "What made the difference"
+    blocks:
+      - type: "text"
+        text: "The training photos came from two places. One set had all 15 points marked, and the other had only four. At first I filled in the missing points with averages. Then I treated them as two separate problems and trained models for each, and that helped more than anything else I tried."
+      - type: "text"
+        text: "I also fixed 56 labels by hand that were plainly wrong."
+      - type: "bars"
+        label: "Error in pixels. Filling the gaps 1.44, splitting in two 1.35, blending models 1.29"
+        note: "Typical error in pixels. Shorter is better."
+        start: 0
+        end: 1.7
+        rows:
+          - name: "Filling the gaps"
+            value: 1.44
+            shown: "1.44"
+            accent: false
+          - name: "Splitting in two"
+            value: 1.35
+            shown: "1.35"
+            accent: true
+          - name: "Blending models"
+            value: 1.29
+            shown: "1.29"
+            accent: true
+  - title: "How it did"
+    blocks:
+      - type: "text"
+        text: "The final version blends seven neural networks. Its score is good for second place on Kaggle's leaderboard, within 0.004 of first. The competition had already closed, so there was no medal."
+  - title: "What didn't work"
+    blocks:
+      - type: "text"
+        text: "I tried blurring and smoothing the photos to give the models more variety. Both made the results worse, so I dropped them."

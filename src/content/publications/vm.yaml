@@ -1,0 +1,12 @@
+headline: "When cloud machines keep dropping, look at the parts they share."
+paragraphs:
+  - "A system that records interruptions across many virtual machines, checks the hardware underneath them at the same moment, and finds what the failures have in common."
+title: "Correlating virtual machine interruptions and node characteristics"
+authors: "Fourteen inventors, Cris Benge among them"
+venue: "U.S. patent application, filed 2023, still pending"
+links:
+  - label: "See the application"
+    url: "https://patents.google.com/patent/US20250217177A1/en"
+figure: "vm"
+firstPage: "../../assets/images/paper-vm-patent.webp"
+order: 5

@@ -1,0 +1,34 @@
+title: "Finding nuclei to speed science"
+card: "An image model that outlines cell nuclei for medical researchers. Many of the training labels were wrong, so most of my effort went into repairing the data. Top 12 percent in the Data Science Bowl."
+year: 2018
+order: 6
+home: true
+figure: "nuclei"
+lead: "Finding every cell nucleus in an image is slow work for a person. The 2018 Data Science Bowl asked for a model that could do it."
+when: "2018"
+where: "Kaggle, Data Science Bowl"
+part: "I did this one on my own."
+links:
+  - label: "See the code"
+    url: "https://github.com/cbenge509/dsbowl_2018"
+sections:
+  - title: "The job"
+    blocks:
+      - type: "text"
+        text: "There were only 670 images to learn from. They came from different microscopes and different species, so some were black with white spots and others were pink and purple. The model had to outline each nucleus in all of them."
+      - type: "figure"
+        figure: "nuclei"
+  - title: "Fixing the labels"
+    blocks:
+      - type: "text"
+        text: "A lot of the answers we were given were wrong. Some nuclei had no outline. Some outlines had holes in them, some overlapped, and a few marked things that weren't nuclei at all. I put it at 15 to 20 percent."
+      - type: "text"
+        text: "So most of my effort went into the data. I repaired what I could, then turned 670 images into about 6,400 by rotating, flipping and zooming them."
+  - title: "How it did"
+    blocks:
+      - type: "text"
+        text: "I tried two kinds of model. The one that scored best was a U-Net, a design made for medical images, and it finished in the top 12 percent."
+  - title: "What didn't work"
+    blocks:
+      - type: "text"
+        text: "When nuclei touch, a U-Net sometimes merges them into one. So I also tried Mask R-CNN, which outlines each nucleus separately. It should have been the better fit, but it never beat the U-Net's score."

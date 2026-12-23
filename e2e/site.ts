@@ -6,6 +6,38 @@ export const PAGES: readonly {path: string; title: string}[] = [
   {path: '/projects/', title: 'Work | Cris Benge'},
   {path: '/publications/', title: 'Papers | Cris Benge'},
   {path: '/about/', title: 'About | Cris Benge'},
+  {
+    path: '/projects/bertvision/',
+    title: 'Small model cost, big model accuracy | Cris Benge',
+  },
+  {
+    path: '/projects/social-media-intelligence/',
+    title: 'What typos say about you | Cris Benge',
+  },
+  {
+    path: '/projects/worldbank-classification/',
+    title: 'Reading for the World Bank | Cris Benge',
+  },
+  {
+    path: '/projects/arxiv-visualization/',
+    title: 'Mapping two decades of AI research | Cris Benge',
+  },
+  {
+    path: '/projects/facial-keypoints/',
+    title: 'Finding facial keypoints | Cris Benge',
+  },
+  {
+    path: '/projects/dsbowl-2018/',
+    title: 'Finding nuclei to speed science | Cris Benge',
+  },
+  {
+    path: '/projects/podcast-creator/',
+    title: 'Turn any PDF into a podcast | Cris Benge',
+  },
+  {
+    path: '/projects/flights-ontime/',
+    title: 'Which flights will be late? | Cris Benge',
+  },
 ];
 
 export const THEMES = ['light', 'dark'] as const;

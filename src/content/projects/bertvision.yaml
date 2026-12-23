@@ -1,0 +1,57 @@
+title: "Small model cost, big model accuracy"
+card: "BERT is a language model with 24 layers, and most people only use the last one. For BERTVision we kept them all, stacked them up like an image, and got the same accuracy while training about 1 in 800 of the parameters."
+year: 2022
+order: 1
+home: true
+figure: "attention"
+lead: "BERTVision asks a simple question. What if the part of BERT everyone throws away is the useful part?"
+when: "2020 to 2022"
+where: "UC Berkeley, then arXiv"
+people: "Siduo Jiang, William Casey King, Andrew Fogarty"
+part: "I led the project. I helped design the research, wrote code and ran experiments, and wrote one section of the paper. I reviewed and edited the rest with the team."
+links:
+  - label: "Read the paper"
+    url: "https://arxiv.org/abs/2202.12210"
+  - label: "See the code"
+    url: "https://github.com/cbenge509/BERTVision"
+sections:
+  - title: "The idea"
+    blocks:
+      - type: "text"
+        text: "When BERT reads a sentence, each of its 24 layers builds its own version of it. Normally you keep the last one and discard the rest. We kept them all, stacked them into a tensor, and noticed it had the same shape as an image with a lot of channels."
+      - type: "text"
+        text: "That let us borrow from computer vision. In place of fine-tuning all of BERT for longer, we trained a very small model on top of the stack."
+      - type: "image"
+        src: "../../assets/images/bertvision-diagram.webp"
+        alt: "Diagram. BERT's 24 transformer blocks each feed a small adapter model that predicts the answer."
+        caption: "Left, BERT. Right, the small model that reads every layer."
+  - title: "What happened"
+    blocks:
+      - type: "text"
+        text: "We tested it on SQuAD 2.0, where a model answers questions about a passage or admits it can't. One round of BERT plus our small model matched two full rounds of BERT."
+      - type: "bars"
+        label: "F1 scores: BERT one epoch 77.7, BERT two epochs 79.2, BERTVision 79.0, both combined 79.8"
+        note: "F1 on SQuAD 2.0. Bars start at 60."
+        start: 60
+        end: 85
+        rows:
+          - name: "BERT, one round"
+            value: 77.7
+            shown: "77.7"
+            accent: false
+          - name: "BERT, two rounds"
+            value: 79.2
+            shown: "79.2"
+            accent: false
+          - name: "BERTVision"
+            value: 79.0
+            shown: "79"
+            accent: true
+          - name: "Both together"
+            value: 79.8
+            shown: "79.8"
+            accent: true
+  - title: "What didn't work"
+    blocks:
+      - type: "text"
+        text: "We tried adding a much bigger vision network, a modified Xception, on top. It had 16 times more parameters and did no better than simple pooling. We dropped it."

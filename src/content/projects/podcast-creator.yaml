@@ -1,0 +1,30 @@
+title: "Turn any PDF into a podcast"
+card: "Drop in a paper and get back two hosts talking it over, in English, French, German or Spanish. Claude writes the script."
+year: 2024
+order: 7
+home: false
+figure: "podcast"
+lead: "Drop in a PDF and get back two people talking about it."
+when: "Fall 2024"
+where: "Columbia University, design for generative AI"
+part: "I did this one on my own."
+links:
+  - label: "Watch the demo"
+    url: "https://youtu.be/kDvkTqz4VwU"
+  - label: "See the code"
+    url: "https://github.com/cbenge509/Podcast_Creator"
+sections:
+  - title: "The idea"
+    blocks:
+      - type: "text"
+        text: "I have more papers to read than time to read them, but I do have time to listen. So I built an app that turns a paper into a conversation."
+      - type: "figure"
+        figure: "podcast"
+  - title: "How it works"
+    blocks:
+      - type: "text"
+        text: "Claude reads the document and writes a script for a host and a guest. You choose the mood, the length and both voices. Google's text-to-speech reads each line, and the app stitches the lines together. It can also translate the show into French, German or Spanish, and you get the script to keep."
+  - title: "What I'd change"
+    blocks:
+      - type: "text"
+        text: "I told Claude to have the host and guest share personal stories, because it made the show more fun. Those stories are made up. If I built it again, I'd keep them to what's in the paper, or say out loud which parts are invented."

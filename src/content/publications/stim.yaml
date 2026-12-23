@@ -1,0 +1,15 @@
+headline: "Memory chips give small warnings before they bring down a server."
+paragraphs:
+  - "STIM reads where and when small memory errors show up over three days, then predicts which modules will fail in the next two. Fewer than one error in a hundred is the serious kind, so the model has very little to learn from."
+  - "The idea is now U.S. patent 12,541,427, granted in February 2026."
+title: "STIM: Predicting Memory Uncorrectable Errors with Spatio-Temporal Transformer"
+authors: "Zhexiong Liu, Cris Benge, Yash Dagli, Siduo Jiang"
+venue: "Microsoft Journal of Applied Research, 2023"
+links:
+  - label: "Read the paper"
+    url: "/papers/STIM.pdf"
+  - label: "See the patent"
+    url: "https://patents.google.com/patent/US12541427B2/en"
+figure: "stim"
+firstPage: "../../assets/images/paper-stim.webp"
+order: 1
