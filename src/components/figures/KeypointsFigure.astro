@@ -1,0 +1,81 @@
+---
+import photo from '../../assets/images/cris-96px.webp';
+
+/**
+ * A small gray photo with the fifteen facial keypoints marked on it.
+ * The page holds the points in place; scripts/figures.ts scatters them and
+ * lets them find the face again.
+ * @example <KeypointsFigure />
+ */
+
+/** Each point's place on the 768px photo, then how far away it starts. Fixed, so every page matches. */
+const POINTS = [
+  [205, 318, -191, 212],
+  [325, 312, 107, -97],
+  [400, 308, 183, -63],
+  [560, 300, 212, -8],
+  [212, 368, 5, -124],
+  [255, 362, -224, 137],
+  [300, 365, 209, -109],
+  [405, 365, 144, -73],
+  [452, 362, 203, -30],
+  [505, 365, -279, -221],
+  [372, 485, -262, 26],
+  [275, 595, -114, 142],
+  [480, 592, -103, 64],
+  [380, 575, 274, -3],
+  [380, 625, 144, -151],
+];
+---
+
+<svg
+  data-fig="keypoints"
+  data-on
+  aria-hidden="true"
+  viewBox="-107 0 983 768"
+  class="keypoints"
+>
+  <image href={photo.src} width="768" height="768"></image>
+  {
+    POINTS.map(([cx, cy, x, y]) => (
+      <circle cx={cx} cy={cy} r="11" style={`--x:${x}px;--y:${y}px`} />
+    ))
+  }
+</svg>
+
+<style>
+  .keypoints {
+    display: block;
+    width: 100%;
+    height: 100%;
+    background: #0b0b0b;
+  }
+  /* The photo is dimmed so the points stand out; a card brightens it on hover. */
+  image {
+    image-rendering: pixelated;
+    opacity: 0.62;
+    transition: opacity 0.45s;
+  }
+  :global(.group:hover) image,
+  :global(.group:focus-within) image {
+    opacity: 1;
+  }
+  @media (hover: none) {
+    image {
+      opacity: 1;
+    }
+  }
+  /* The same yellow in both themes: the photo behind it is always dark. */
+  circle {
+    fill: #ffc247;
+    transform: translate(var(--x), var(--y));
+    opacity: 0.35;
+    transition:
+      transform 1.8s cubic-bezier(0.3, 0.9, 0.3, 1),
+      opacity 1.2s;
+  }
+  .keypoints[data-on] circle {
+    transform: none;
+    opacity: 1;
+  }
+</style>

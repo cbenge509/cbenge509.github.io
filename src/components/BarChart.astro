@@ -1,0 +1,57 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+
+/**
+ * A few horizontal bars with their values, and a note underneath.
+ * A bar's width is its value's place between `start` and `end`.
+ * @example
+ * <BarChart label="F1 scores: ..." note="Bars start at 60." start={60} end={85} rows={rows} />
+ */
+interface Props extends HTMLAttributes<'div'> {
+  /** Read aloud in place of the chart. */
+  label: string;
+  note: string;
+  start: number;
+  end: number;
+  rows: readonly {
+    name: string;
+    value: number;
+    /** The number as printed. */
+    shown: string;
+    accent: boolean;
+  }[];
+}
+
+const {label, note, start, end, rows, class: className, ...attrs} = Astro.props;
+const width = (value: number) =>
+  `${Number((((value - start) / (end - start)) * 100).toFixed(1))}%`;
+---
+
+<div
+  role="img"
+  aria-label={label}
+  class:list={['mt-6 grid gap-[10px]', className]}
+  {...attrs}
+>
+  {
+    rows.map(row => (
+      <div class="grid grid-cols-[110px_1fr_46px] items-center gap-[14px] text-[16px] desk:grid-cols-[150px_1fr_52px] desk:text-[18px]">
+        <span>{row.name}</span>
+        <div>
+          <i
+            class={
+              row.accent
+                ? 'block h-[22px] bg-accent dark:bg-accent-dark'
+                : 'block h-[22px] bg-quiet dark:bg-quiet-dark'
+            }
+            style={`width:${width(row.value)}`}
+          />
+        </div>
+        <b class="font-medium">{row.shown}</b>
+      </div>
+    ))
+  }
+</div>
+<p class="mt-[10px] text-[16px] text-text-secondary dark:text-text-secondary-dark">
+  {note}
+</p>

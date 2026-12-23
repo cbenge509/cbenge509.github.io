@@ -1,0 +1,52 @@
+title: "What typos say about you"
+card: "We ran a randomized experiment to see how writing mistakes change what strangers think of you. 265 people gave us 1,587 ratings. Mixing up \"their\" and \"they're\" did about twice the damage of a typo."
+year: 2021
+order: 2
+home: true
+figure: "typo"
+lead: "Do writing mistakes make you look less smart? We ran an experiment to find out."
+when: "Spring 2021"
+where: "UC Berkeley, experiments and causal inference"
+people: "Siduo Jiang, Andrew Fogarty"
+links:
+  - label: "See the results"
+    url: "https://cbenge509.github.io/typos_field_experiment/"
+  - label: "See the code"
+    url: "https://github.com/cbenge509/typos_field_experiment"
+sections:
+  - title: "The question"
+    blocks:
+      - type: "text"
+        text: "Employers look at your social media. We wanted to know if a mistake in a post changes how smart strangers think you are, and if the kind of mistake matters."
+      - type: "figure"
+        figure: "typo"
+  - title: "How we tested it"
+    blocks:
+      - type: "text"
+        text: "We wrote six short posts. Everybody saw the first one clean. After that, each person was randomly given one of three versions, with no mistakes, with typos, or with mistakes that sound right, like \"their\" for \"they're\". They rated how intelligent the writer seemed from 1 to 7. We didn't tell them what we were studying until the end."
+  - title: "What happened"
+    blocks:
+      - type: "text"
+        text: "A typo cost the writer about half a point. A mistake that sounds right cost more than a full point, about twice as much. Our best guess is that a typo looks like a slip of the finger, and the other kind looks like you don't know the word."
+      - type: "bars"
+        label: "Average intelligence rating out of 7. No mistakes 4.6, typos 4.0, mistakes that sound right 3.4"
+        note: "Average rating of the writer's intelligence, out of 7."
+        start: 0
+        end: 7
+        rows:
+          - name: "No mistakes"
+            value: 4.6
+            shown: "4.6"
+            accent: false
+          - name: "Typos"
+            value: 4.0
+            shown: "4.0"
+            accent: true
+          - name: "Sounds right"
+            value: 3.4
+            shown: "3.4"
+            accent: true
+  - title: "What didn't work"
+    blocks:
+      - type: "text"
+        text: "265 people took part, but the result comes from 209 of them. We found the first 56 on Mechanical Turk, and the random assignment hadn't worked well in that group, so we left it out. Their ratings barely moved. The other 209 were mostly Berkeley students, so I'd want to see this repeated with a wider group of people."

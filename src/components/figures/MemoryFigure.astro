@@ -1,0 +1,95 @@
+---
+/**
+ * STIM's picture: a grid of memory cells. Small errors show up over three
+ * days around one cell, which is then marked for replacement.
+ * The page holds the last state; scripts/figures.ts replays the days.
+ * @example <MemoryFigure />
+ */
+
+/** Steps of the story, in order. The last is the resting state. */
+const CAPTIONS = [
+  'A healthy memory chip',
+  'Day one, a few small errors',
+  'Day two, a few more',
+  'Day three, a pattern',
+  'Replace it before it fails',
+];
+
+const COLS = 18;
+const ROWS = 10;
+/** "column,row" of each cell that errs, and the day (1 to 3) it first shows. */
+const ERRORS: Record<string, number> = {
+  '0,0': 1,
+  '5,1': 2,
+  '10,2': 3,
+  '11,2': 1,
+  '14,2': 1,
+  '9,3': 1,
+  '11,3': 3,
+  '12,3': 1,
+  '13,3': 2,
+  '15,3': 1,
+  '10,4': 1,
+  '11,4': 2,
+  '13,4': 1,
+  '11,5': 1,
+  '12,5': 2,
+  '13,5': 3,
+  '14,5': 1,
+  '12,6': 1,
+};
+const TARGET = '12,4';
+
+const cells = Array.from({length: COLS * ROWS}, (_, i) => {
+  const col = i % COLS;
+  const row = Math.floor(i / COLS);
+  const key = `${col},${row}`;
+  return {
+    x: Number((6 + col * 16.2).toFixed(1)),
+    y: Number((8 + row * 16.2).toFixed(1)),
+    day: ERRORS[key],
+    target: key === TARGET,
+  };
+});
+---
+
+<div data-fig="stim" aria-hidden="true" data-captions={JSON.stringify(CAPTIONS)}>
+  <svg viewBox="0 0 300 176">
+    {
+      cells.map(cell => (
+        <rect
+          x={cell.x}
+          y={cell.y}
+          width="12.4"
+          height="12.4"
+          rx="2.5"
+          data-day={cell.day}
+          data-target={cell.target ? '' : undefined}
+          data-lit={cell.day || cell.target ? '' : undefined}
+        />
+      ))
+    }
+  </svg>
+  <p data-result class="mt-[14px] min-h-[26px] text-[17px] text-text-secondary dark:text-text-secondary-dark">
+    {CAPTIONS.at(-1)}
+  </p>
+</div>
+
+<style>
+  svg {
+    display: block;
+    width: 100%;
+  }
+  rect {
+    fill: var(--fig-off);
+    transition: fill 0.7s;
+  }
+  rect[data-day][data-lit] {
+    fill: color-mix(in srgb, var(--fig-on) 48%, var(--fig-off));
+  }
+  rect[data-target][data-lit] {
+    fill: var(--fig-on);
+    stroke: var(--fig-ink);
+    stroke-width: 2;
+  }
+</style>

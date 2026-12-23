@@ -3,7 +3,7 @@
 # Run gts lint check
 npx gts lint
 
-# Run gts format check (per project-context.md requirements)
+# Run gts format check
 npx gts check
 
 # Run npm audit (warn only, don't block)

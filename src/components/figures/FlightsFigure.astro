@@ -1,0 +1,31 @@
+---
+import {Image} from 'astro:assets';
+import map from '../../assets/images/flights-map.webp';
+import {CARD_ART} from './art';
+
+/**
+ * The map of U.S. airports for the flight delay project. A still picture,
+ * turned dark with a filter in the dark theme.
+ * @example <FlightsFigure large />
+ */
+interface Props {
+  /** On a project page: fully vivid and larger. */
+  large?: boolean;
+}
+
+const {large = false} = Astro.props;
+---
+
+<Image
+  src={map}
+  alt=""
+  widths={[450, 900]}
+  sizes={large
+    ? '(min-width: 861px) 720px, calc(100vw - 40px)'
+    : '(min-width: 861px) 390px, calc(100vw - 40px)'}
+  loading="lazy"
+  class:list={[
+    'block size-full object-contain dark:invert-[.91] dark:hue-rotate-180',
+    !large && CARD_ART,
+  ]}
+/>

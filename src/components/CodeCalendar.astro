@@ -1,0 +1,50 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+import {CALENDAR_LABEL, CALENDAR_RADII} from '../data/calendar';
+
+/**
+ * A year of days as dots, in columns of seven: bigger dots for days with more code.
+ * A still picture. On phones it scrolls sideways, by touch or by keyboard.
+ * @example <CodeCalendar />
+ */
+interface Props extends HTMLAttributes<'div'> {}
+
+const {class: className, ...attrs} = Astro.props;
+
+const dots = CALENDAR_RADII.map((r, i) => ({
+  cx: 8 + Math.floor(i / 7) * 16,
+  cy: 8 + (i % 7) * 16,
+  r,
+}));
+const QUIET = 1.8;
+---
+
+<div
+  tabindex="0"
+  role="region"
+  aria-label="Calendar of the past year"
+  class:list={['focus-ring overflow-x-auto', className]}
+  {...attrs}
+>
+  <svg
+    viewBox="0 0 848 112"
+    role="img"
+    aria-label={CALENDAR_LABEL}
+    class="block w-full min-w-[560px]"
+  >
+    <g class="fill-quiet dark:fill-quiet-dark">
+      {
+        dots
+          .filter(dot => dot.r <= QUIET)
+          .map(dot => <circle cx={dot.cx} cy={dot.cy} r={dot.r} />)
+      }
+    </g>
+    <g class="fill-accent dark:fill-accent-dark">
+      {
+        dots
+          .filter(dot => dot.r > QUIET)
+          .map(dot => <circle cx={dot.cx} cy={dot.cy} r={dot.r} />)
+      }
+    </g>
+  </svg>
+</div>

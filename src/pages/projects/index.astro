@@ -1,100 +1,85 @@
 ---
 import {getCollection} from 'astro:content';
+import ProjectCard from '../../components/ProjectCard.astro';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import FeaturedProjectCard from '../../components/FeaturedProjectCard.astro';
-import SecondaryProjectCard from '../../components/SecondaryProjectCard.astro';
-import SectionHeading from '../../components/SectionHeading.astro';
-import {byOrder, byPublishDateDesc} from '../../utils/collection-sort';
 
-/**
- * Projects Gallery Page
- * Displays featured and secondary projects in responsive grid layouts
- *
- * Layout:
- * - Featured Projects: 1-col mobile, 2-col tablet+
- * - Secondary Projects: 1-col mobile, 2-col tablet, 3-col desktop
- *
- * @route /projects
- */
+const projects = (await getCollection('projects')).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+const main = projects.filter(project => project.data.home);
+const more = projects.filter(project => !project.data.home);
 
-// Fetch all projects from content collection
-const allProjects = await getCollection('projects');
-
-// Separate featured and secondary projects
-const featuredProjects = allProjects.filter((p) => p.data.isFeatured).sort(byOrder);
-
-const secondaryProjects = allProjects
-  .filter((p) => !p.data.isFeatured)
-  .sort(byPublishDateDesc);
-
-const hasProjects = allProjects.length > 0;
+/** Older competitions with no page of their own: each row links to its code. */
+const ROWS = [
+  {
+    url: 'https://github.com/cbenge509/DataScienceCapstone_Oct2017',
+    year: 2017,
+    title: 'What graduates earn, and why',
+    result: 'First place predicting earnings from Department of Education data.',
+    host: 'DrivenData',
+  },
+  {
+    url: 'https://github.com/cbenge509/1C_Regression',
+    year: 2017,
+    title: 'Forecasting retail sales',
+    result: 'Thirteenth place.',
+    host: 'Kaggle',
+  },
+];
+const cards = 'grid gap-12 desk:grid-cols-3 desk:gap-x-10 desk:gap-y-[60px]';
 ---
 
 <BaseLayout
-  title="Projects"
-  description="Explore Cris Benge's featured projects in AI, machine learning, and software engineering."
+  title="Work"
+  description="Research, competitions, and a few things I made because I wanted them to exist."
 >
-  <div class="container-custom py-16 md:py-24">
-    <!-- Page heading - visually hidden but available for screen readers and SEO -->
-    <h1 class="sr-only">Projects by Cris Benge</h1>
+  <header class="mx-auto max-w-[1240px] px-5 desk:px-10 pt-11 pb-16">
+    <h1>Things I've built</h1>
+    <p
+      class="mt-5 max-w-[34em] text-[20px] leading-[1.45] tracking-[-0.01em] desk:text-[23px]"
+    >
+      Research, competitions, and a few things I made because I wanted them to exist. The code is public.
+    </p>
+  </header>
 
-    {
-      !hasProjects ? (
-        <div class="text-center py-16" data-testid="empty-state">
-          <p class="text-text-secondary dark:text-text-secondary-dark text-lg">
-            Projects coming soon
-          </p>
-        </div>
-      ) : (
-        <>
-          {/* Featured Projects Section */}
-          {featuredProjects.length > 0 && (
-            <section aria-labelledby="featured-heading" class="mb-16 md:mb-24">
-              <SectionHeading id="featured-heading">
-                Featured Projects
-              </SectionHeading>
-              <div
-                data-testid="featured-grid"
-                class="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8"
-              >
-                {featuredProjects.map((project) => (
-                  <FeaturedProjectCard
-                    project={project.data}
-                    slug={project.id}
-                    data-reveal
-                  />
-                ))}
-              </div>
-            </section>
-          )}
+  <section class="pb-[60px] desk:pb-24">
+    <div class="mx-auto max-w-[1240px] px-5 desk:px-10">
+      <div class={cards}>
+        {main.map(project => <ProjectCard project={project} heading="h2" />)}
+      </div>
 
-          {/* Secondary Projects Section */}
-          {secondaryProjects.length > 0 && (
-            <section aria-labelledby="more-heading">
-              <SectionHeading id="more-heading">
-                More Projects
-              </SectionHeading>
-              <div
-                data-testid="secondary-grid"
-                class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6"
-              >
-                {secondaryProjects.map((project) => (
-                  <SecondaryProjectCard
-                    project={project.data}
-                    slug={project.id}
-                    data-reveal
-                  />
-                ))}
-              </div>
-            </section>
-          )}
-        </>
-      )
-    }
-  </div>
+      <h2 class="mt-[60px] desk:mt-24">More</h2>
+      <div class:list={[cards, 'mb-14']}>
+        {more.map(project => <ProjectCard project={project} />)}
+      </div>
 
-  <!-- Scroll reveal script -->
-  <script>
-    import '../../scripts/scroll-reveal';
-  </script>
+      <div data-component="more-rows">
+        {
+          ROWS.map(row => (
+            <a
+              href={row.url}
+              class="group focus-ring grid items-baseline gap-[2px] border-t border-border py-[18px] no-underline dark:border-border-dark desk:grid-cols-[60px_5fr_6fr_110px] desk:gap-7"
+            >
+              <span class="text-text-secondary dark:text-text-secondary-dark">
+                {row.year}
+              </span>
+              <strong class="group-hover:underline group-hover:decoration-accent dark:group-hover:decoration-accent-dark">
+                {row.title}
+              </strong>
+              <span class="text-text-secondary dark:text-text-secondary-dark">
+                {row.result}
+              </span>
+              <span class="text-text-secondary dark:text-text-secondary-dark">
+                {row.host}
+              </span>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
 </BaseLayout>
+
+<script>
+  import '../../scripts/figures';
+</script>

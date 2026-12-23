@@ -14,7 +14,6 @@ export default getViteConfig({
         'src/content/**',
         'src/pages/**',
         'src/scripts/**', // Runtime scripts tested via E2E
-        'src/types/**', // Type-only files
       ],
       thresholds: {
         statements: 90,

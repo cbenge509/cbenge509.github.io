@@ -1,0 +1,12 @@
+headline: "A support ticket keeps changing. Its label should keep up."
+paragraphs:
+  - "Engineers and machines both write incident tickets, and both keep editing them as they learn more. Ticket-BERT labels tickets as they change and picks up new labels from a few examples. It was deployed in Microsoft's incident system."
+title: "Ticket-BERT: Labeling Incident Management Tickets with Language Models"
+authors: "Zhexiong Liu, Cris Benge, Siduo Jiang"
+venue: "Microsoft Journal of Applied Research, 2023"
+links:
+  - label: "Read the paper"
+    url: "https://arxiv.org/abs/2307.00108"
+figure: "ticket"
+firstPage: "../../assets/images/paper-ticket-bert.webp"
+order: 2

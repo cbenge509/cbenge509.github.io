@@ -1,0 +1,40 @@
+---
+import {ARCS, WORDS} from '../../data/attention-arcs';
+import {CARD_ART} from './art';
+
+/**
+ * BERTVision's picture: arcs of attention over one sentence. It does not move.
+ * @example <AttentionFigure large />
+ */
+interface Props {
+  /** Fully vivid, for use outside a card. */
+  large?: boolean;
+}
+
+const {large = false} = Astro.props;
+---
+
+<svg
+  viewBox="0 0 900 705"
+  aria-hidden="true"
+  class:list={['block w-full', !large && CARD_ART]}
+>
+  <g fill="none">
+    {
+      ARCS.map(arc => (
+        <path
+          d={arc.d}
+          stroke={arc.stroke}
+          stroke-width={arc.width}
+          opacity={arc.opacity}
+        />
+      ))
+    }
+  </g>
+  <g
+    text-anchor="middle"
+    class="fill-text text-[28px] font-medium dark:fill-text-dark"
+  >
+    {WORDS.map(word => <text x={word.x} y="566">{word.text}</text>)}
+  </g>
+</svg>

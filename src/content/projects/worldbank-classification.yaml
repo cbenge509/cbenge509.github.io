@@ -1,0 +1,30 @@
+title: "Reading for the World Bank"
+card: "A competition to sort World Bank documents by topic. I took first place, and along the way found that one in five test documents was also in the training data. I wrote up how I found it so future organizers can catch it."
+year: 2019
+order: 3
+home: true
+figure: "leak"
+lead: "A contest to sort documents by topic, with a surprise hiding in the test."
+when: "2019"
+where: "DrivenData competition"
+part: "I did this one on my own."
+links:
+  - label: "See the code"
+    url: "https://github.com/cbenge509/wb2019"
+sections:
+  - title: "The job"
+    blocks:
+      - type: "text"
+        text: "The World Bank publishes a huge number of documents. The contest gave us 18,660 of them, already labeled with topics like agriculture, education and poverty reduction, and asked us to label 18,738 more. A document can have several topics, and some topics hardly ever come up."
+  - title: "The surprise"
+    blocks:
+      - type: "text"
+        text: "Before I trust a score, I want to know if the test looks like the training data. So I trained a model to tell the two apart. It couldn't. It did barely better than a coin flip. About 4,000 of the test documents, one in five, were also in the training data."
+      - type: "figure"
+        figure: "leak"
+      - type: "text"
+        text: "Everyone in the contest had the same files, so anyone could have found it. I wrote up how I did it so future organizers can catch it before they launch."
+  - title: "What won"
+    blocks:
+      - type: "text"
+        text: "Cleaning up the text helped more than changing the model. I fixed misspellings and stripped out web addresses and leftover markup. Then I combined neural networks with decision trees, because they made different mistakes. It took first place."

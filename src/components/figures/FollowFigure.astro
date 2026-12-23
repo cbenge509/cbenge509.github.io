@@ -1,0 +1,50 @@
+---
+import {follow} from '../../utils/figures/layouts';
+
+/**
+ * Four boxes for four companies. A lead dot moves from one to the next and
+ * six teammates follow. The page holds everyone in the last box;
+ * scripts/figures.ts replays the moves.
+ * @example <FollowFigure />
+ */
+const BOXES = [0, 1, 2, 3];
+---
+
+<div data-fig="follow" aria-hidden="true">
+  <svg viewBox="0 0 300 130">
+    {
+      BOXES.map(box => (
+        <rect x={3 + box * 75} y="14" width="68" height="102" rx="9" />
+      ))
+    }
+    {
+      follow(3).map(([x, y], i) => (
+        <circle
+          r={i === 0 ? 7 : 5.2}
+          data-lead={i === 0 ? '' : undefined}
+          style={`--w:${i * 150}ms;transform:translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`}
+        />
+      ))
+    }
+  </svg>
+</div>
+
+<style>
+  svg {
+    display: block;
+    width: 100%;
+  }
+  rect {
+    fill: none;
+    stroke: var(--fig-line);
+  }
+  /* --w makes each teammate set off a little after the one before. */
+  circle {
+    fill: var(--fig-soft);
+    transition: transform 1.3s cubic-bezier(0.4, 0, 0.2, 1);
+    transition-delay: var(--w, 0ms);
+  }
+  circle[data-lead] {
+    fill: var(--fig-on);
+  }
+</style>

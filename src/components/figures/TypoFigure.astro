@@ -1,0 +1,79 @@
+---
+import {panel} from './art';
+
+/**
+ * The typo experiment in one post: the same sentence clean, with a typo, and
+ * with a sound-alike mistake, each with its average rating as lit dots.
+ * The page holds the last state; scripts/figures.ts cycles through all three.
+ * @example <TypoFigure />
+ */
+interface Props {
+  /** On a project page: full width, no side padding. */
+  large?: boolean;
+}
+
+const {large = false} = Astro.props;
+
+const POSTS = [
+  {before: 'They\u2019re going to love it there.', mark: '', after: '', rating: 4.56},
+  {before: 'They\u2019re going to ', mark: 'lvoe', after: ' it there.', rating: 4.01},
+  {before: '', mark: 'Their', after: ' going to love it there.', rating: 3.42},
+];
+const DOTS = 35;
+const rest = POSTS[2];
+const lit = Math.round(rest.rating * 5);
+---
+
+<div
+  data-fig="typo"
+  aria-hidden="true"
+  data-posts={JSON.stringify(POSTS)}
+  class={panel(large)}
+>
+  <p data-post class="post">{rest.before}<u>{rest.mark}</u>{rest.after}</p>
+  <div class="scale">
+    {
+      Array.from({length: DOTS}, (_, i) => (
+        <i data-lit={i < lit ? '' : undefined} style={`--n:${DOTS - i}`} />
+      ))
+    }
+  </div>
+  <p class="result">
+    Intelligence rated <span data-rating>{rest.rating.toFixed(1)}</span> out of 7
+  </p>
+</div>
+
+<style>
+  .post {
+    font-size: clamp(20px, 2vw, 25px);
+    line-height: 1.3;
+    font-weight: 500;
+    letter-spacing: -0.015em;
+  }
+  /* The script rebuilds the underlined word, so it carries no scope attribute. */
+  .post :global(u) {
+    text-decoration: underline wavy var(--fig-on);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 5px;
+  }
+  .scale {
+    display: flex;
+    gap: 3px;
+    margin: 26px 0 10px;
+  }
+  .scale i {
+    flex: 1;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--fig-off);
+    transition: background 0.5s;
+    transition-delay: calc(var(--n) * 14ms);
+  }
+  .scale i[data-lit] {
+    background: var(--fig-on);
+  }
+  .result {
+    color: var(--fig-soft);
+    font-size: 16px;
+  }
+</style>

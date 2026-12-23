@@ -1,12 +1,11 @@
 import {defineConfig, devices} from '@playwright/test';
 
 /**
- * Playwright configuration for E2E tests
+ * Playwright configuration for the browser tests
  *
- * Cross-browser testing configuration:
- * - Chromium: Covers Chrome and Edge (same engine - NFR7, NFR10)
- * - Firefox: Covers Firefox (NFR8)
- * - WebKit: Covers Safari (NFR9)
+ * - Chromium covers Chrome and Edge
+ * - Firefox covers Firefox
+ * - WebKit covers Safari
  *
  * @see https://playwright.dev/docs/test-configuration
  */
@@ -21,8 +20,10 @@ export default defineConfig({
   use: {
     baseURL: process.env.BASE_URL ?? 'http://localhost:4321',
     trace: 'on-first-retry',
-    // Reduce motion in tests to avoid flakiness
-    reducedMotion: 'reduce',
+    // Reduced motion by default, so nothing moves under the tests. This has to
+    // go through contextOptions: a bare `reducedMotion` here is ignored.
+    // Tests about motion switch it back on with page.emulateMedia().
+    contextOptions: {reducedMotion: 'reduce'},
   },
 
   projects: [

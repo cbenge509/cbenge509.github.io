@@ -1,0 +1,26 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+
+/**
+ * A plain list of things with their year, such as awards.
+ * @example <YearList items={[{year: 2026, name: 'Manager Excellence Award'}]} />
+ */
+interface Props extends HTMLAttributes<'ul'> {
+  items: readonly {year: number; name: string}[];
+}
+
+const {items, class: className, ...attrs} = Astro.props;
+---
+
+<ul class={className} {...attrs}>
+  {
+    items.map(item => (
+      <li class="grid grid-cols-[52px_1fr] gap-[10px] py-2">
+        <span class="font-medium text-accent dark:text-accent-dark">
+          {item.year}
+        </span>
+        {item.name}
+      </li>
+    ))
+  }
+</ul>

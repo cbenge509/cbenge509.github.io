@@ -1,0 +1,49 @@
+title: "Which flights will be late?"
+card: "31 million flights matched with the weather, to predict delays two hours before departure."
+year: 2020
+order: 8
+home: false
+figure: "flights"
+lead: "Two hours before departure, can you tell if a flight will be late?"
+when: "Fall 2020"
+where: "UC Berkeley, machine learning at scale"
+people: "Ning Li, Andrew Fogarty, Siduo Jiang"
+part: "I was one of the two developers."
+links:
+  - label: "See the project site"
+    url: "https://cbenge509.github.io/flightsontime"
+  - label: "See the code"
+    url: "https://github.com/cbenge509/flightsontime"
+sections:
+  - title: "The job"
+    blocks:
+      - type: "text"
+        text: "We took 31 million U.S. flights and matched them with readings from more than 5,000 weather stations. The model had to say, at least two hours ahead, if a flight would leave 15 minutes late or more. It couldn't use anything that happened after that point."
+      - type: "figure"
+        figure: "flights"
+  - title: "What mattered most"
+    blocks:
+      - type: "text"
+        text: "It was the plane's previous flight. If that one was late, yours probably will be too, and the delay rolls through the rest of the day. The time of day and the route came next. Weather helped, but only a little."
+  - title: "How it did"
+    blocks:
+      - type: "text"
+        text: "Our best model scored 0.50, up from 0.44 for a simple one."
+      - type: "bars"
+        label: "F1 score. Simple model 0.44, best model 0.50"
+        note: "F1 score, where 1 is perfect."
+        start: 0
+        end: 1
+        rows:
+          - name: "Simple model"
+            value: 0.44
+            shown: "0.44"
+            accent: false
+          - name: "Best model"
+            value: 0.5
+            shown: "0.50"
+            accent: true
+  - title: "What didn't work"
+    blocks:
+      - type: "text"
+        text: "I'd hoped for a bigger jump. Fewer than one flight in five is late, and a lot of the reasons don't show up in the data two hours ahead."

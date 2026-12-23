@@ -1,0 +1,51 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+
+/**
+ * The facts beside a project's story: when, where, with whom, my part, and links.
+ * A plain div, not an aside: it sits inside <main>, where a complementary
+ * landmark is not allowed.
+ * @example <ProjectFacts when="2019" where="DrivenData competition" links={links} />
+ */
+interface Props extends HTMLAttributes<'div'> {
+  when: string;
+  where: string;
+  people?: string;
+  part?: string;
+  links: readonly {label: string; url: string}[];
+}
+
+const {when, where, people, part, links, class: className, ...attrs} =
+  Astro.props;
+
+const facts = [
+  ['When', when],
+  ['Where', where],
+  ['With', people],
+  ['My part', part],
+].filter((fact): fact is [string, string] => Boolean(fact[1]));
+---
+
+<div data-component="project-facts" class={className} {...attrs}>
+  <dl>
+    {
+      facts.map(([term, value]) => (
+        <div>
+          <dt class="text-[16px] text-text-secondary dark:text-text-secondary-dark">
+            {term}
+          </dt>
+          <dd class="mb-4">{value}</dd>
+        </div>
+      ))
+    }
+  </dl>
+  {
+    links.map(link => (
+      <p class="mt-2">
+        <a href={link.url} class="focus-ring">
+          {link.label}
+        </a>
+      </p>
+    ))
+  }
+</div>

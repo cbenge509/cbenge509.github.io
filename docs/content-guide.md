@@ -1,238 +1,151 @@
-# Content Guide
+# Content guide
 
-## Site Content Overview
+How to add or change what the site says. Everything here is checked when you run `npm run test:coverage` and `npm run build`.
 
-This portfolio website showcases Cris Benge's professional work, academic achievements, and technical expertise.
+The site has four content collections, all YAML files under `src/content/`. Their schemas are in `src/content.config.ts`, and a file that doesn't match its schema fails the build.
 
----
+| Collection       | Folder                        | Shown on                           |
+| ---------------- | ----------------------------- | ---------------------------------- |
+| `projects`       | `src/content/projects/`       | Home, Work and each project's page |
+| `publications`   | `src/content/publications/`   | Papers                             |
+| `awards`         | `src/content/awards/`         | About                              |
+| `certifications` | `src/content/certifications/` | About                              |
 
-## Page Sections
+A few things are not in collections:
 
-### 1. About Page (index.html)
+- Words that belong to one page, such as the headline or the About sections, are in that page's file in `src/pages/`.
+- Name, profile links and degrees are in `src/data/profile.ts`.
+- The "How I got here" timeline is in `src/data/timeline.ts`.
+- The code calendar is in `src/data/calendar.ts`.
 
-**Purpose:** Primary landing page with professional introduction
+`test/content.test.ts` rejects an em dash in any content file.
 
-**Content Structure:**
-- Profile image (`assets/img/cbenge.jpg`)
-- Bio text with professional summary
-- Portfolio highlight (linked to BERTVision)
-- Publications section with expandable abstracts
-- Social links (GitHub, LinkedIn, Resume)
+## Add a project
 
-**Publications Format:**
-```html
-<li>
-  <div class="row">
-    <!-- Year/Venue column -->
-    <div class="col-sm-2 abbr">
-      <abbr class="badge">Venue Year</abbr>
-    </div>
-    <!-- Content column -->
-    <div class="col-sm-8">
-      <div class="title">Paper Title</div>
-      <div class="author">Author List</div>
-      <div class="links">
-        <a class="abstract">Abs</a>
-        <a href="pdf-link">PDF</a>
-        <a href="code-link">Code</a>
-      </div>
-      <div class="abstract hidden">
-        <p>Abstract text...</p>
-      </div>
-    </div>
-  </div>
-</li>
+Create `src/content/projects/<address>.yaml`. The file name becomes the page's address, so `my-project.yaml` is served at `/projects/my-project/`.
+
+```yaml
+title: "Reading for the World Bank"
+card: "The paragraph shown on the project's card."
+year: 2019
+order: 3 # position among the cards, lowest first
+home: true # also show the card on the homepage
+figure: "leak" # the picture or moving figure, see below
+lead: "The page's opening line. It is also the description search engines show."
+when: "2019"
+where: "DrivenData competition"
+people: "Optional. Who I worked with."
+part: "Optional. What I did myself."
+links:
+  - label: "See the code"
+    url: "https://github.com/cbenge509/wb2019"
+sections:
+  - title: "The job"
+    blocks:
+      - type: "text"
+        text: "One paragraph."
+      - type: "figure"
+        figure: "leak"
+      - type: "image"
+        src: "../../assets/images/some-picture.webp"
+        alt: "What the picture shows."
+        caption: "A line under the picture."
+      - type: "bars"
+        label: "Read aloud in place of the chart: what it shows and each value."
+        note: "A line under the chart."
+        start: 0 # the value at the left end of the bars
+        end: 7 # the value at the right end
+        rows:
+          - name: "Typos"
+            value: 4.0
+            shown: "4.0" # the number as printed
+            accent: true # true for the accent color, false for gray
 ```
 
----
+Then:
 
-### 2. Portfolio Page (projects/index.html)
+1. Add the page to `PAGES` in `e2e/site.ts`, with its full title (`<title> | Cris Benge`). The browser tests and the sitemap test use that list.
+2. Put any new picture in `src/assets/images/`. Paths in YAML are relative to the YAML file.
+3. Update the tests that pin the list of projects: the ids and `home` flags in `test/content.test.ts`, and the card counts in the "Work lists" test in `e2e/pages.spec.ts`.
 
-**Purpose:** Showcase of data science and ML projects
+The Work page shows the `home: true` projects first, then the rest under "More".
 
-**Current Projects (9):**
+### Figures
 
-| Project | Type | Achievement |
-|---------|------|-------------|
-| BERTVision | NLP/Compression | Research project |
-| Facial Keypoints | Computer Vision | 2nd place Kaggle |
-| Social Media Intelligence | Experiment | UC Berkeley research |
-| ArXiV Analysis | Data Visualization | UC Berkeley project |
-| Crime Statistics | Statistical Inference | UC Berkeley research |
-| World Bank | NLP Classification | 1st place DrivenData |
-| Data Science Bowl 2018 | Instance Segmentation | Top 12% Kaggle |
-| Future Sales | Time Series | 13th place Kaggle |
-| College Outcomes | Regression | 1st place DrivenData |
+`figure` must be one of the names in `src/content.config.ts`: `attention`, `typo`, `leak`, `map`, `keypoints`, `nuclei`, `podcast` or `flights`. Each is a component in `src/components/figures/`.
 
-**Card Template:**
-```html
-<div class="card hoverable">
-  <a href="/projects/{name}/index.html" target="_blank">
-    <img src="/assets/img/{name}_project.png"
-         alt="project thumbnail"
-         class="card-img-top"
-         height=225>
-    <div class="card-body">
-      <h2 class="card-title">Project Title</h2>
-      <p class="card-text">Brief description.</p>
-    </div>
-  </a>
-</div>
+To add a new one:
+
+1. Write the component and a test beside it. Its HTML must be the finished state, because that is what people see with JavaScript off or with reduced motion.
+2. Add its name to `figureName` in `src/content.config.ts` and to the list in `src/components/figures/ProjectFigure.astro`.
+3. If it moves, give its root `data-fig="<name>"` and `aria-hidden="true"`, and add its steps to `src/scripts/figures.ts`.
+
+## Add a paper or patent
+
+Create `src/content/publications/<anchor>.yaml`. The file name becomes the section's anchor, so `stim.yaml` can be linked as `/publications/#stim`.
+
+```yaml
+headline: "The big idea, as a sentence."
+paragraphs:
+  - "One paragraph."
+  - "Another."
+title: "The paper's full title"
+authors: "First Author, Cris Benge, Third Author"
+venue: "Where and when, for example arXiv, 2022"
+links:
+  - label: "Read the paper"
+    url: "/papers/STIM.pdf"
+figure: "stim" # stim, ticket, attention, comp or vm
+firstPage: "../../assets/images/paper-stim.webp"
+order: 1 # position on the page, lowest first
 ```
 
----
+- `firstPage` is a picture of the paper's first page, 720 pixels wide, for the fan at the top of the page.
+- My name in `authors` is set in bold automatically, so spell it "Cris Benge".
+- To serve a PDF from this site, put it in `public/papers/` and link it as `/papers/<file name>`.
+- A new paper needs its own figure. Follow the three steps under Figures, but register it in the `figure` list of the `publications` schema and in `FIGURES` in `src/pages/publications.astro`.
 
-### 3. Awards Page (honors_awards/index.html)
+Sections alternate sides and background by their order, so no layout setting is needed.
 
-**Purpose:** Highlight competition wins and professional awards
+`test/content.test.ts` pins the list of paper ids, so add the new one there.
 
-**Sections:**
-- ML Competition Honors (DrivenData, Kaggle)
-- Microsoft Awards (Platinum Club, Champion, Hero, BetterTogether)
+## Add an award or certification
 
-**Award Entry Format:**
-```html
-<tr style="padding:10px">
-  <td style="padding:10px">Year</td>
-  <td style="padding:10px">
-    <b>Achievement</b> : Description
-  </td>
-</tr>
+Create a file in `src/content/awards/` or `src/content/certifications/`. The file name is not shown; the convention is `<year>-<short-name>.yaml`.
+
+```yaml
+name: "Manager Excellence Award, Google Public Sector"
+year: 2026
+order: 1 # position in the list, lowest first
 ```
 
----
+Lists are sorted by `order`, so renumber the other files if the new one goes first.
 
-### 4. Skills Page (skills/index.html)
+Two tests pin the counts and the first and last entries: `test/content.test.ts` and `e2e/about.spec.ts`. Update them to match.
 
-**Purpose:** Display certifications and technical competencies
+## Change the timeline
 
-**Certifications Listed:**
-- Microsoft Azure Certified Solution Architect Expert
-- Microsoft Azure Certified Data Scientist
-- AWS Certified Solution Architect Associate
-- Microsoft Certified Solutions Master: SQL Server [MCSM]
-- Microsoft Certified Master: SQL Server [MCM]
-- And more...
+Edit `TIMELINE` in `src/data/timeline.ts`. Stops are listed newest first. `years` is the number of dots on the rail beside that stop, and `notes` are the dated lines on the other side.
 
-**Competency Categories:**
-- Data science core skills
-- Data science languages and applications
-- Machine learning domains
-- Machine learning frameworks
-- Visualization technologies
-- Data platforms
-- Database domain expertise
-- Industry experience
-- Leadership
+## Refresh the code calendar
 
----
+The calendar is a still picture of one year of GitHub activity. `CALENDAR_RADII` in `src/data/calendar.ts` holds one dot radius per day, oldest first, starting on a Sunday. A day with no activity is 1.8. Other days grow with the number of contributions, up to 7.
 
-### 5. Academics Page (education/index.html)
+This prints a fresh list for the signed-in GitHub account, with the two numbers for the label:
 
-**Purpose:** Academic credentials and degrees
+```bash
+gh api graphql -f query='{ viewer { contributionsCollection { contributionCalendar { weeks { contributionDays { contributionCount } } } } } }' \
+  --jq '[.data.viewer.contributionsCollection.contributionCalendar.weeks[].contributionDays[].contributionCount]
+        | map(if . > 0 then ([7, 3 + ((. + 1) | log2) * 0.75] | min | . * 100 | round / 100) else 1.8 end)
+        | {days: length, active: (map(select(. > 1.8)) | length), radii: .}'
+```
 
-**Degrees:**
-| Institution | Degree | Year |
-|-------------|--------|------|
-| Columbia University | MS Computer Science (ML) | Expected 2024 |
-| UC Berkeley | MIDS (Data Science) | 2021, GPA 4.0 |
-| Indiana Wesleyan | BS Business Information Systems | 2012 |
-| Indiana Wesleyan | AS Business | 2006 |
+Paste `radii` into `CALENDAR_RADII`, and update `CALENDAR_LABEL` to "`<active>` days with code in the past year, out of `<days>`". Then update the expected length in `test/content.test.ts` if the number of days changed.
 
----
+## Before you push
 
-## Individual Project Pages
-
-Each project has a dedicated page with:
-
-1. **Header**
-   - Project title (linked to GitHub)
-   - Affiliation and achievement
-   - Horizontal rule
-
-2. **Hero Image**
-   - Main project visualization
-
-3. **Project Description**
-   - Overview paragraph
-
-4. **Skills**
-   - Comma-separated list of techniques
-
-5. **Tools**
-   - Comma-separated list of technologies
-
-6. **Motivation**
-   - Background and context
-   - Problem description
-   - Approach summary
-
-7. **Additional Image(s)**
-   - Supporting visualizations
-
-8. **Repository Link**
-   - Link to GitHub repository
-
----
-
-## Assets
-
-### Images Location: `/assets/img/`
-
-**Profile:**
-- `cbenge.jpg` - Profile photo
-
-**Project Thumbnails:**
-- `{project}_project.png` - Card thumbnails
-
-**Project Details:**
-- `{project}_{description}.png` - In-page images
-
-**Logos:**
-- `columbia_logo.png`, `ucb.png`, `iwu.png` - University logos
-- Microsoft award badges
-
-### PDFs Location: `/assets/pdf/`
-
-Research papers and documents:
-- `Ticket-BERT.pdf`
-- `STIM.pdf`
-- `High Performance Compression NLP.pdf`
-- `Cristopher Benge - North Carolina Crime.pdf`
-- `AIfSG___Automatic_Detection_of_School_Closures_for_Public_Health_Monitoring.pdf`
-- `Cristopher Benge CV Public (2024).pdf`
-
----
-
-## External Links
-
-### GitHub Projects
-
-| Project | Repository |
-|---------|------------|
-| BERTVision | https://cbenge509.github.io/BERTVision/ |
-| Facial Keypoints | https://github.com/cbenge509/w4732_final_project |
-| ArXiV Analysis | https://github.com/cbenge509/arxiv-ai-analysis |
-| Crime Statistics | https://github.com/cbenge509/w203_Final |
-| World Bank | https://github.com/cbenge509/wb2019 |
-| Data Science Bowl | https://github.com/cbenge509/dsbowl_2018 |
-| Future Sales | https://github.com/cbenge509/1C_Regression |
-| College Outcomes | https://github.com/cbenge509/DataScienceCapstone_Oct2017 |
-
-### Social Links
-- GitHub: https://github.com/cbenge509
-- LinkedIn: https://www.linkedin.com/in/crisbenge
-
----
-
-## Content Updates Checklist
-
-When updating content:
-
-- [ ] Update the relevant HTML file
-- [ ] Check all internal links work
-- [ ] Verify images display correctly
-- [ ] Test in both light and dark modes
-- [ ] Check mobile responsiveness
-- [ ] Commit and push to master
-- [ ] Verify changes on live site
+```bash
+npm run lint && npm run check
+npm run test:coverage
+npx playwright test --project=chromium
+```

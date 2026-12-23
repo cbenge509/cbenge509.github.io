@@ -1,0 +1,12 @@
+headline: "The same accuracy, with 209 times fewer parameters."
+paragraphs:
+  - "This is where BERTVision started, at Berkeley. Our small model kept up with BERT base on a wide range of language tasks. The bigger version fell short of BERT large, and the paper says so."
+title: "A High Performance Compression Approach for Transformer-Based NLP Tasks"
+authors: "Siduo Jiang, Cris Benge, Andrew Fogarty, William Casey King, Alberto Todeschini, Hossein Vahabi"
+venue: "UC Berkeley, 2021"
+links:
+  - label: "Read the paper"
+    url: "/papers/High%20Performance%20Compression%20NLP.pdf"
+figure: "comp"
+firstPage: "../../assets/images/paper-compression.webp"
+order: 4

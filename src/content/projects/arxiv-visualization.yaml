@@ -1,0 +1,31 @@
+title: "Mapping two decades of AI research"
+card: "I went through all 1.7 million papers on arXiv, then mapped the 42,000 about AI. Each dot is a paper, and papers on the same subject sit together."
+year: 2020
+order: 4
+home: true
+figure: "map"
+lead: "What does AI research look like from above?"
+when: "Summer 2020"
+where: "UC Berkeley, data visualization"
+people: "Rahul Kulkarni, Anu Yadav"
+part: "The analysis and the map are all mine."
+links:
+  - label: "See the code"
+    url: "https://github.com/cbenge509/arxiv-ai-analysis"
+sections:
+  - title: "The idea"
+    blocks:
+      - type: "text"
+        text: "Researchers post their papers on arXiv, often before they're published anywhere else. I started with the records for all 1.7 million papers and pulled out the ones about AI and machine learning, through 2019."
+      - type: "figure"
+        figure: "map"
+  - title: "How to read the map"
+    blocks:
+      - type: "text"
+        text: "Each dot is a paper. A program looked at the words in every abstract and put papers that use similar words close together. Then it sorted them into 15 groups, which are the colors. Nobody told it what the subjects were."
+  - title: "What to be careful about"
+    blocks:
+      - type: "text"
+        text: "On a map like this, close neighbors mean something. The distance between two far-apart groups doesn't tell you much, so I wouldn't read anything into it."
+      - type: "text"
+        text: "It was also slow. One step ran for more than five and a half hours, so I saved the answer the moment it finished."

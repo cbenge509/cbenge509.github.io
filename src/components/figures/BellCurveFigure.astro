@@ -1,0 +1,42 @@
+---
+import {bell} from '../../utils/figures/layouts';
+
+/**
+ * 120 scattered dots that settle into a bell curve: data making sense.
+ * The page holds the curve; scripts/figures.ts scatters the dots and lets
+ * them fall into place again.
+ * @example <BellCurveFigure />
+ */
+---
+
+<div data-fig="curve" aria-hidden="true">
+  <svg viewBox="0 0 300 176">
+    {
+      bell().map(([x, y]) => (
+        <circle
+          r="4.2"
+          data-lit
+          style={`transform:translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`}
+        />
+      ))
+    }
+  </svg>
+</div>
+
+<style>
+  svg {
+    display: block;
+    width: 100%;
+  }
+  /* --w staggers the dots; the script sets it. */
+  circle {
+    fill: var(--fig-off);
+    transition:
+      transform 1.3s cubic-bezier(0.4, 0, 0.2, 1),
+      fill 0.6s;
+    transition-delay: var(--w, 0ms);
+  }
+  circle[data-lit] {
+    fill: var(--fig-on);
+  }
+</style>

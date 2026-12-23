@@ -1,0 +1,52 @@
+---
+/**
+ * The compression paper's picture: 209 dots for BERT base, one of them lit
+ * for a model 209 times smaller. The page holds the one lit dot;
+ * scripts/figures.ts lights the whole grid and lets it fall back.
+ * @example <CompressionFigure />
+ */
+
+/** First the whole grid, then the resting state. */
+const CAPTIONS = [
+  'BERT base, one dot for every 1/209th',
+  'Our model, to scale',
+];
+
+const COLS = 19;
+const ROWS = 11;
+/** The one dot that stays lit, near the middle. */
+const OURS = 105;
+---
+
+<div data-fig="comp" aria-hidden="true" data-captions={JSON.stringify(CAPTIONS)}>
+  <svg viewBox="0 0 300 176">
+    {
+      Array.from({length: COLS * ROWS}, (_, i) => (
+        <circle
+          cx={(12 + (i % COLS) * 15.3).toFixed(1)}
+          cy={(10 + Math.floor(i / COLS) * 15.4).toFixed(1)}
+          r="5"
+          data-keep={i === OURS ? '' : undefined}
+          data-lit={i === OURS ? '' : undefined}
+        />
+      ))
+    }
+  </svg>
+  <p data-result class="mt-[14px] min-h-[26px] text-[17px] text-text-secondary dark:text-text-secondary-dark">
+    {CAPTIONS.at(-1)}
+  </p>
+</div>
+
+<style>
+  svg {
+    display: block;
+    width: 100%;
+  }
+  circle {
+    fill: var(--fig-off);
+    transition: fill 0.5s;
+  }
+  circle[data-lit] {
+    fill: var(--fig-on);
+  }
+</style>

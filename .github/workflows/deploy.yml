@@ -138,8 +138,45 @@ jobs:
           retention-days: 7
 
   # ============================================
-  # STAGE 3: Lighthouse (after build)
+  # STAGE 3: Browser tests + Lighthouse (after build)
   # ============================================
+  browser-tests:
+    name: Browser Tests (${{ matrix.browser }})
+    needs: build
+    # Pinned: the installed Playwright can't set up its browsers on the
+    # image that ubuntu-latest now points to. Move this when Playwright does.
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox, webkit]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install ${{ matrix.browser }}
+        run: npx playwright install --with-deps ${{ matrix.browser }}
+
+      - name: Run Playwright tests
+        run: npx playwright test --project=${{ matrix.browser }}
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-${{ matrix.browser }}
+          path: playwright-report/
+          retention-days: 7
+
   lighthouse:
     name: Lighthouse CI
     needs: build
@@ -174,7 +211,7 @@ jobs:
   # ============================================
   deploy:
     name: Deploy to GitHub Pages
-    needs: [build, unit-tests, lighthouse]
+    needs: [build, unit-tests, lighthouse, browser-tests]
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     permissions:

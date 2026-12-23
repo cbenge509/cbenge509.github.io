@@ -1,0 +1,81 @@
+---
+import {Image} from 'astro:assets';
+import after from '../../assets/images/nuclei-after.webp';
+import before from '../../assets/images/nuclei-before.webp';
+import {CARD_ART} from './art';
+
+/**
+ * A microscope slide, and over it the same slide with each nucleus outlined.
+ * The page holds the outlines showing; scripts/figures.ts fades them in and out.
+ * @example <NucleiFigure />
+ */
+interface Props {
+  /** On a project page: fully vivid and larger. */
+  large?: boolean;
+}
+
+const {large = false} = Astro.props;
+const sizes = large
+  ? '(min-width: 861px) 720px, calc(100vw - 40px)'
+  : '(min-width: 861px) 390px, calc(100vw - 40px)';
+const widths = [450, 900];
+---
+
+<div
+  data-fig="nuclei"
+  data-on
+  data-large={large ? '' : undefined}
+  aria-hidden="true"
+  class="nuclei"
+>
+  <Image
+    src={before}
+    alt=""
+    widths={widths}
+    sizes={sizes}
+    loading="lazy"
+    class:list={[!large && CARD_ART]}
+  />
+  <Image
+    src={after}
+    alt=""
+    widths={widths}
+    sizes={sizes}
+    loading="lazy"
+    data-over
+  />
+</div>
+
+<style>
+  /* The pictures come from a child component, so they carry no scope attribute. */
+  .nuclei :global(img) {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .nuclei :global(img[data-over]) {
+    opacity: 0;
+    transition:
+      opacity 1.6s,
+      filter 0.45s;
+  }
+  .nuclei[data-on] :global(img[data-over]) {
+    opacity: 0.75;
+  }
+  :global(.group:hover) .nuclei[data-on] :global(img[data-over]),
+  :global(.group:focus-within) .nuclei[data-on] :global(img[data-over]) {
+    opacity: 1;
+    filter: saturate(1.25);
+  }
+  @media (hover: none) {
+    .nuclei[data-on] :global(img[data-over]) {
+      opacity: 1;
+    }
+  }
+  .nuclei[data-large][data-on] :global(img[data-over]) {
+    opacity: 0.85;
+  }
+</style>

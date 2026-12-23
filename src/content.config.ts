@@ -1,106 +1,111 @@
-import {defineCollection, z, type SchemaContext} from 'astro:content';
+import {defineCollection, type SchemaContext} from 'astro:content';
 import {glob} from 'astro/loaders';
+import {z} from 'astro/zod';
 
-// === CONTENT COLLECTIONS (Markdown with body) ===
+/** The picture or moving figure a project is shown with. */
+const figureName = z.enum([
+  'attention',
+  'typo',
+  'leak',
+  'map',
+  'keypoints',
+  'nuclei',
+  'podcast',
+  'flights',
+]);
+export type FigureName = z.infer<typeof figureName>;
 
+const link = z.object({label: z.string(), url: z.string()});
+
+/** One piece of a project page's story. */
+const block = (image: SchemaContext['image']) =>
+  z.discriminatedUnion('type', [
+    z.object({type: z.literal('text'), text: z.string()}),
+    z.object({type: z.literal('figure'), figure: figureName}),
+    z.object({
+      type: z.literal('image'),
+      src: image(),
+      alt: z.string(),
+      caption: z.string(),
+    }),
+    z.object({
+      type: z.literal('bars'),
+      /** Read aloud in place of the chart. */
+      label: z.string(),
+      note: z.string(),
+      /** The values at the left and right ends of the bar area. */
+      start: z.number(),
+      end: z.number(),
+      rows: z.array(
+        z.object({
+          name: z.string(),
+          value: z.number(),
+          /** The number as printed, so "4.0" keeps its zero. */
+          shown: z.string(),
+          accent: z.boolean(),
+        }),
+      ),
+    }),
+  ]);
+
+/** Projects. The file name is the page's address under /projects/. */
 const projects = defineCollection({
-  loader: glob({pattern: '**/*.md', base: './src/content/projects'}),
+  loader: glob({pattern: '*.yaml', base: './src/content/projects'}),
   schema: ({image}: SchemaContext) =>
     z.object({
       title: z.string(),
-      description: z.string(),
-      image: image(),
-      githubUrl: z.string().url().optional(),
-      liveUrl: z.string().url().optional(),
-      skills: z.array(z.string()),
-      tools: z.array(z.string()),
-      category: z.enum(['leader', 'builder', 'winner', 'research']),
-      achievement: z.string().optional(),
-      affiliation: z.string().optional(),
-      isFeatured: z.boolean().default(false),
-      publishDate: z.coerce.date(),
-      order: z.number().optional(),
+      /** The paragraph on the project's card. */
+      card: z.string(),
+      year: z.number(),
+      order: z.number(),
+      /** Show the card on the homepage. */
+      home: z.boolean(),
+      figure: figureName,
+      /** The page's opening line, also its description for search engines. */
+      lead: z.string(),
+      when: z.string(),
+      where: z.string(),
+      people: z.string().optional(),
+      part: z.string().optional(),
+      links: z.array(link),
+      sections: z.array(
+        z.object({title: z.string(), blocks: z.array(block(image))}),
+      ),
     }),
 });
 
+/** Papers and patents. The file name is the section's #anchor on /publications/. */
 const publications = defineCollection({
-  loader: glob({pattern: '**/*.md', base: './src/content/publications'}),
-  schema: z.object({
-    title: z.string(),
-    authors: z.array(z.string()).min(1),
-    venue: z.string(),
-    year: z.number(),
-    abstract: z.string().optional(), // Made optional - publications may omit abstracts
-    pdfUrl: z.string().optional(),
-    codeUrl: z.string().url().optional(),
-    doiUrl: z.string().url().optional(),
-    order: z.number().optional(), // For custom sort order
-  }),
-});
-
-const patents = defineCollection({
-  loader: glob({pattern: '**/*.md', base: './src/content/patents'}),
-  schema: z.object({
-    title: z.string(),
-    patentNumber: z.string(),
-    filingDate: z.coerce.date(),
-    grantDate: z.coerce.date().optional(),
-    url: z.string().url().optional(),
-    status: z.enum(['filed', 'pending', 'granted']),
-  }),
-});
-
-// === DATA COLLECTIONS (YAML/JSON, no markdown body) ===
-
-const education = defineCollection({
-  loader: glob({pattern: '**/*.yaml', base: './src/content/education'}),
+  loader: glob({pattern: '*.yaml', base: './src/content/publications'}),
   schema: ({image}: SchemaContext) =>
     z.object({
-      institution: z.string(),
-      degree: z.string(),
-      field: z.string(),
-      year: z.number(),
-      gpa: z.string().optional(),
-      logoImage: image(),
-      institutionUrl: z.string().url().optional(),
-      honors: z.array(z.string()).optional(),
+      headline: z.string(),
+      paragraphs: z.array(z.string()),
+      title: z.string(),
+      authors: z.string(),
+      venue: z.string(),
+      links: z.array(link),
+      figure: z.enum(['stim', 'ticket', 'attention', 'comp', 'vm']),
+      /** Picture of the paper's first page, for the fan at the top. */
+      firstPage: image(),
       order: z.number(),
     }),
 });
 
-const certifications = defineCollection({
-  loader: glob({pattern: '**/*.yaml', base: './src/content/certifications'}),
-  schema: z.object({
-    name: z.string(),
-    issuer: z.string(),
-    year: z.number(),
-    badgeUrl: z.string().optional(),
-    verificationUrl: z.string().url().optional(),
-    category: z.enum(['cloud', 'data', 'database', 'other']),
-    order: z.number(),
-  }),
+const yearItem = z.object({
+  name: z.string(),
+  year: z.number(),
+  order: z.number(),
 });
 
 const awards = defineCollection({
-  loader: glob({pattern: '**/*.yaml', base: './src/content/awards'}),
-  schema: ({image}: SchemaContext) =>
-    z.object({
-      title: z.string(),
-      year: z.number(),
-      category: z.enum(['competition', 'professional']),
-      description: z.string(),
-      placement: z.string().optional(),
-      organization: z.string().optional(),
-      logoImage: image().optional(),
-      order: z.number(),
-    }),
+  loader: glob({pattern: '*.yaml', base: './src/content/awards'}),
+  schema: yearItem,
 });
 
-export const collections = {
-  projects,
-  publications,
-  patents,
-  education,
-  certifications,
-  awards,
-};
+const certifications = defineCollection({
+  loader: glob({pattern: '*.yaml', base: './src/content/certifications'}),
+  schema: yearItem,
+});
+
+export const collections = {projects, publications, awards, certifications};

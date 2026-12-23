@@ -1,0 +1,58 @@
+---
+import {panel} from './art';
+
+/**
+ * A hundred test documents, about one in five of them lit: the ones that were
+ * also in the training data. The page holds the lit state; scripts/figures.ts
+ * turns them on and off.
+ * @example <LeakFigure />
+ */
+interface Props {
+  /** On a project page: full width, no side padding. */
+  large?: boolean;
+}
+
+const {large = false} = Astro.props;
+
+/** Which of the 100 dots are the leaked ones. Fixed, so every page shows the same picture. */
+const LEAKED = new Set([
+  0, 4, 8, 14, 21, 23, 28, 31, 38, 40, 44, 46, 47, 51, 55, 58, 59, 71, 73, 82, 86,
+]);
+---
+
+<div data-fig="leak" aria-hidden="true" class={panel(large)}>
+  <svg viewBox="0 0 300 172">
+    {
+      Array.from({length: 100}, (_, i) => (
+        <circle
+          cx={(5.5 + (i % 20) * 15.2).toFixed(1)}
+          cy={26 + Math.floor(i / 20) * 30}
+          r="5"
+          data-keep={LEAKED.has(i) ? '' : undefined}
+          data-lit={LEAKED.has(i) ? '' : undefined}
+        />
+      ))
+    }
+  </svg>
+  <p data-result data-off="Test documents" class="result">
+    Already in the training data
+  </p>
+</div>
+
+<style>
+  svg {
+    display: block;
+    width: 100%;
+  }
+  circle {
+    fill: var(--fig-off);
+    transition: fill 0.5s;
+  }
+  circle[data-lit] {
+    fill: var(--fig-on);
+  }
+  .result {
+    color: var(--fig-soft);
+    font-size: 16px;
+  }
+</style>

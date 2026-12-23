@@ -1,232 +1,142 @@
 ---
-import {getCollection} from 'astro:content';
 import {Image} from 'astro:assets';
+import {getCollection} from 'astro:content';
+import portrait from '../assets/images/portrait.webp';
+import Chapter from '../components/Chapter.astro';
+import YearList from '../components/YearList.astro';
+import BellCurveFigure from '../components/figures/BellCurveFigure.astro';
+import CodeWindowFigure from '../components/figures/CodeWindowFigure.astro';
+import DegreeStairs from '../components/figures/DegreeStairs.astro';
+import FollowFigure from '../components/figures/FollowFigure.astro';
+import TeamsFigure from '../components/figures/TeamsFigure.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Breadcrumb from '../components/Breadcrumb.astro';
-import SectionHeading from '../components/SectionHeading.astro';
-import EducationCard from '../components/EducationCard.astro';
-import CertificationCard from '../components/CertificationCard.astro';
-import AwardCard from '../components/AwardCard.astro';
-import ContactSection from '../components/ContactSection.astro';
-import {byOrder} from '../utils/collection-sort';
-import {PROFILE_DATA} from '../data/profile';
-import profileImage from '../assets/images/profile/portfolio_image.jpg';
 
-/**
- * About Page
- * Displays professional bio and education credentials
- *
- * @route /about
- */
+const inOrder = <T extends {data: {order: number}}>(entries: T[]) =>
+  entries.sort((a, b) => a.data.order - b.data.order).map(entry => entry.data);
+const awards = inOrder(await getCollection('awards'));
+const certifications = inOrder(await getCollection('certifications'));
 
-// Fetch education from content collection
-const educationEntries = await getCollection('education');
-const sortedEducation = educationEntries.sort(byOrder);
-
-// Fetch certifications from content collection
-const certificationEntries = await getCollection('certifications');
-const sortedCertifications = certificationEntries.sort(byOrder);
-
-// Fetch awards from content collection
-const awardEntries = await getCollection('awards');
-const sortedAwards = awardEntries.sort(byOrder);
-
-// Separate competition and professional awards
-const competitionAwards = sortedAwards.filter(
-  (award) => award.data.category === 'competition'
-);
-const professionalAwards = sortedAwards.filter(
-  (award) => award.data.category === 'professional'
-);
-
-const hasEducation = sortedEducation.length > 0;
-const hasCertifications = sortedCertifications.length > 0;
-const hasAwards = sortedAwards.length > 0;
+const split =
+  'mx-auto max-w-[1240px] px-5 desk:px-10 grid items-center gap-7 desk:grid-cols-[7fr_6fr] desk:gap-[88px]';
 ---
 
 <BaseLayout
   title="About"
-  description="Learn about Cris Benge - Head of Rapid Innovation Team at Google, AI researcher, and graduate of Columbia University and UC Berkeley."
+  description="I fell for computers first, then data, then leading people."
 >
-  <div class="container-custom py-16 md:py-24">
-    <Breadcrumb currentPage="About" />
+  <header
+    class="mx-auto max-w-[1240px] px-5 desk:px-10 grid items-start gap-7 pt-11 pb-16 desk:grid-cols-[1fr_340px] desk:gap-20"
+  >
+    <h1 class="max-w-[15em]">I fell for computers first, then data, then leading people.</h1>
+    <Image
+      src={portrait}
+      alt="Cris Benge"
+      widths={[340, 640]}
+      sizes="(min-width: 861px) 340px, 240px"
+      loading="eager"
+      fetchpriority="high"
+      class="mt-3 block h-auto w-full max-w-[240px] rounded-[22px] desk:max-w-none"
+    />
+  </header>
 
-    <!-- Page Title -->
-    <h1
-      class="font-display text-3xl md:text-4xl lg:text-5xl font-bold text-text dark:text-text-dark mb-8"
-    >
-      About Me
-    </h1>
+  <Chapter
+    heading="At nine, I was writing BASIC on a TRS-80."
+    flip={true}
+    tinted={false}
+  >
+    <p>
+      Then came assembly language on my first PC, a 286. Some people take years to find out what they want to do. I've known for as long as I can remember that I'd be in front of a computer, trying to make it do what I wanted. Sometimes that included things it shouldn't do.
+    </p>
+    <CodeWindowFigure slot="figure" />
+  </Chapter>
 
-    <!-- Bio Section -->
-    <section aria-labelledby="bio-heading" class="mb-16 md:mb-24">
-      <h2 id="bio-heading" class="sr-only">Professional Bio</h2>
+  <Chapter
+    heading="At eighteen, I went to work at Anthem without a high school diploma."
+    flip={false}
+    tinted={true}
+  >
+    <p>
+      I finished high school after hours, and then every one of my college degrees while working and raising a family.
+    </p>
+    <DegreeStairs slot="figure" />
+  </Chapter>
 
-      <div class="flex flex-col md:flex-row gap-8 md:gap-12 items-start">
-        <!-- Profile Image -->
-        <div class="flex-shrink-0">
-          <Image
-            src={profileImage}
-            alt="Cris Benge - Professional headshot"
-            width={200}
-            height={200}
-            class="rounded-xl shadow-lg"
-          />
-        </div>
+  <Chapter
+    heading="Then the database administrator quit, and the job fell to me."
+    flip={true}
+    tinted={false}
+  >
+    <p>
+      I didn't ask for the role, and I didn't think I'd want it. I had to learn to run, deploy, and maintain DB2 and SQL Server databases, and to answer questions about the data. I fell in love with it, and it changed my entire career focus and goals. Working with data, and later applied statistics, business intelligence, and AI, is all I've wanted to do since.
+    </p>
+    <BellCurveFigure slot="figure" />
+  </Chapter>
 
-        <!-- Bio Text -->
-        <div class="flex-1 prose prose-lg dark:prose-invert max-w-none">
-          <p class="text-lg text-text dark:text-text-dark leading-relaxed">
-            {PROFILE_DATA.bio.intro}
-          </p>
-          <p class="text-text-secondary dark:text-text-secondary-dark leading-relaxed mt-4">
-            {PROFILE_DATA.bio.experience}
-          </p>
-          <p class="text-text-secondary dark:text-text-secondary-dark leading-relaxed mt-4">
-            {PROFILE_DATA.bio.passion}
-          </p>
-        </div>
+  <Chapter
+    heading="Leading people was dropped on me too."
+    flip={false}
+    tinted={true}
+  >
+    <p>
+      That was at the U.S. Senate, and I fell for it the same way. I've built a lot of small teams since then, and sometimes, without meaning to, grown them to more than 120 people with a lot of moving parts. I can handle that. I just don't love it as much as a small, fast team where everyone is as obsessed as I am.
+    </p>
+    <TeamsFigure slot="figure" />
+  </Chapter>
+
+  <Chapter
+    heading="Some of my teammates have followed me through several companies."
+    flip={true}
+    tinted={false}
+  >
+    <p>
+      Somehow I attract and keep some of the smartest, most dependable people I've had the honor to know and work with. I really care about the people I work with, and sometimes that wins you unexpected friendships as well. I've gone to bat for my teams, and I've put my own job at risk for them when it was important to do so.
+    </p>
+    <FollowFigure slot="figure" />
+  </Chapter>
+
+  <section
+    class="bg-accent py-[60px] text-bg dark:bg-accent-dark dark:text-bg-dark desk:py-24"
+  >
+    <div class={split}>
+      <h2
+        class="mb-0 text-[clamp(36px,5vw,70px)] leading-[1.03] tracking-[-0.038em]"
+      >
+        Failing isn't the problem. Failing slowly is.
+      </h2>
+      <div class="text-[20px]">
+        <p>
+          Taking risks and failing are how people grow. I want everyone on my teams to know that's safe with me. What worries me is failing slowly, or being too careful to try.
+        </p>
+        <p class="mt-[18px]">
+          I've won manager awards throughout my career, and they mean the most to me because they come from the people I manage.
+        </p>
       </div>
-    </section>
+    </div>
+  </section>
 
-    <!-- Education Section -->
-    {
-      hasEducation && (
-        <section aria-labelledby="education-heading">
-          <SectionHeading id="education-heading">
-            Education
-            <span slot="subtitle">
-              Academic foundation in computer science, data science, and
-              machine learning
-            </span>
-          </SectionHeading>
+  <section class="py-[60px] desk:py-24">
+    <div class={split}>
+      <h2 class="mb-0">Public service keeps pulling me back.</h2>
+      <p class="text-[20px]">
+        I've worked in government as a staffer and officer. I've served the public sector mission many times from the outside, on contract, in support, and in technical sales. My family and children have served, and it's a privilege to help in whatever capacity I can.
+      </p>
+    </div>
+  </section>
 
-          <div
-            class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-            data-testid="education-grid"
-          >
-            {sortedEducation.map((edu) => (
-              <EducationCard
-                institution={edu.data.institution}
-                degree={edu.data.degree}
-                field={edu.data.field}
-                year={edu.data.year}
-                logoImage={edu.data.logoImage}
-                institutionUrl={edu.data.institutionUrl}
-                honors={edu.data.honors}
-                data-reveal
-              />
-            ))}
-          </div>
-        </section>
-      )
-    }
-
-    <!-- Certifications Section -->
-    {
-      hasCertifications && (
-        <section aria-labelledby="certifications-heading" class="mt-16 md:mt-24">
-          <SectionHeading id="certifications-heading">
-            Certifications
-            <span slot="subtitle">
-              Professional credentials in cloud, data, and database technologies
-            </span>
-          </SectionHeading>
-
-          <div
-            class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-            data-testid="certifications-grid"
-          >
-            {sortedCertifications.map((cert) => (
-              <CertificationCard
-                name={cert.data.name}
-                issuer={cert.data.issuer}
-                year={cert.data.year}
-                category={cert.data.category}
-                verificationUrl={cert.data.verificationUrl}
-                data-reveal
-              />
-            ))}
-          </div>
-        </section>
-      )
-    }
-
-    <!-- Awards Section -->
-    {
-      hasAwards && (
-        <section aria-labelledby="awards-heading" class="mt-16 md:mt-24">
-          <SectionHeading id="awards-heading">
-            Awards & Honors
-            <span slot="subtitle">
-              Competition achievements and professional recognition
-            </span>
-          </SectionHeading>
-
-          {/* Competition Honors */}
-          {competitionAwards.length > 0 && (
-            <div class="mb-12">
-              <h3 class="text-xl font-semibold text-text dark:text-text-dark mb-6">
-                Competition Honors
-              </h3>
-              <div
-                class="grid grid-cols-1 md:grid-cols-2 gap-6"
-                data-testid="competition-awards-grid"
-              >
-                {competitionAwards.map((award) => (
-                  <AwardCard
-                    title={award.data.title}
-                    year={award.data.year}
-                    category={award.data.category}
-                    description={award.data.description}
-                    placement={award.data.placement}
-                    organization={award.data.organization}
-                    data-reveal
-                  />
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Professional Awards */}
-          {professionalAwards.length > 0 && (
-            <div>
-              <h3 class="text-xl font-semibold text-text dark:text-text-dark mb-6">
-                Professional Recognition
-              </h3>
-              <div
-                class="grid grid-cols-1 md:grid-cols-2 gap-6"
-                data-testid="professional-awards-grid"
-              >
-                {professionalAwards.map((award) => (
-                  <AwardCard
-                    title={award.data.title}
-                    year={award.data.year}
-                    category={award.data.category}
-                    description={award.data.description}
-                    placement={award.data.placement}
-                    organization={award.data.organization}
-                    logoImage={award.data.logoImage}
-                    data-reveal
-                  />
-                ))}
-              </div>
-            </div>
-          )}
-        </section>
-      )
-    }
-
-    <!-- Empty state handled by conditional rendering above -->
-
-    <!-- Contact Section -->
-    <section class="mt-16 md:mt-24">
-      <ContactSection showCV={false} data-reveal />
-    </section>
-  </div>
-
-  <!-- Scroll reveal script -->
-  <script>
-    import '../scripts/scroll-reveal';
-  </script>
+  <section class="bg-surface py-[60px] dark:bg-surface-dark desk:py-24">
+    <div class="mx-auto max-w-[1240px] px-5 desk:px-10 grid gap-7 desk:grid-cols-2 desk:gap-16">
+      <div>
+        <h2 class="mb-5">Awards</h2>
+        <YearList items={awards} />
+      </div>
+      <div>
+        <h2 class="mb-5">Certifications</h2>
+        <YearList items={certifications} />
+      </div>
+    </div>
+  </section>
 </BaseLayout>
+
+<script>
+  import '../scripts/figures';
+</script>
