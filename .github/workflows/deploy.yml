@@ -143,7 +143,9 @@ jobs:
   browser-tests:
     name: Browser Tests (${{ matrix.browser }})
     needs: build
-    runs-on: ubuntu-latest
+    # Pinned: the installed Playwright can't set up its browsers on the
+    # image that ubuntu-latest now points to. Move this when Playwright does.
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
