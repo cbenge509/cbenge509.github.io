@@ -75,3 +75,89 @@ each('podcast', figure => {
     figure.toggleAttribute('data-running', entry.isIntersecting),
   ).observe(figure);
 });
+
+// ---- Papers and About: figures that step through a short story with a caption.
+
+const captionsOf = (figure: HTMLElement) =>
+  JSON.parse(figure.dataset.captions ?? '[]') as string[];
+const say = (figure: HTMLElement, text: string) => {
+  const result = figure.querySelector('[data-result]');
+  if (result) result.textContent = text;
+};
+const light = (figure: HTMLElement, selector: string, on: boolean) =>
+  figure
+    .querySelectorAll(selector)
+    .forEach(el => el.toggleAttribute('data-lit', on));
+
+// Memory errors appear over three days, then the failing chip is marked.
+each('stim', figure => {
+  const captions = captionsOf(figure);
+  const show = (step: number) => {
+    for (let day = 1; day <= 3; day++) {
+      light(figure, `[data-day="${day}"]`, step >= day);
+    }
+    light(figure, '[data-target]', step > 3);
+    say(figure, captions[step]);
+  };
+  loop(
+    figure,
+    [1500, 1300, 1300, 1500, 4200].map(
+      (wait, step) => [wait, () => show(step)] as const,
+    ),
+  );
+});
+
+// One ticket hops from the top to each pile in turn.
+each('ticket', figure => {
+  const captions = captionsOf(figure);
+  const ticket = figure.querySelector<SVGElement>('[data-ticket]');
+  const labels = [...figure.querySelectorAll('span')];
+  const stops = [
+    [150, 14],
+    [50, 92],
+    [150, 80],
+    [250, 104],
+  ];
+  if (!ticket) return;
+  const show = (step: number) => {
+    ticket.style.transform = `translate(${stops[step][0]}px,${stops[step][1]}px)`;
+    labels.forEach((label, i) =>
+      label.toggleAttribute('data-in', i === step - 1),
+    );
+    say(figure, captions[step]);
+  };
+  loop(
+    figure,
+    [1100, 2700, 2700, 4600].map(
+      (wait, step) => [wait, () => show(step)] as const,
+    ),
+  );
+});
+
+// The whole grid lights up, then only our one dot stays.
+each('comp', figure => {
+  const captions = captionsOf(figure);
+  const show = (all: boolean) => {
+    light(figure, 'circle', all);
+    light(figure, '[data-keep]', true);
+    say(figure, captions[all ? 0 : 1]);
+  };
+  loop(figure, [
+    [2200, () => show(true)],
+    [4200, () => show(false)],
+  ]);
+});
+
+// Machines drop, then the part their servers share lights up.
+each('vm', figure => {
+  const captions = captionsOf(figure);
+  const show = (step: number) => {
+    light(figure, '[data-down]', step > 0);
+    light(figure, '[data-share]', step > 1);
+    say(figure, captions[step]);
+  };
+  loop(
+    figure,
+    [1700, 2400, 4600].map((wait, step) => [wait, () => show(step)] as const),
+  );
+});

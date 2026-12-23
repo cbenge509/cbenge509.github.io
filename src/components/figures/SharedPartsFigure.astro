@@ -1,0 +1,88 @@
+---
+/**
+ * The virtual machine patent's picture: six servers, each with one part and
+ * twelve machines. Some machines drop, and the servers that lose them turn
+ * out to share a part. The page holds the last state; scripts/figures.ts
+ * replays the three steps.
+ * @example <SharedPartsFigure />
+ */
+
+/** Steps of the story, in order. The last is the resting state. */
+const CAPTIONS = [
+  'Six servers, each running many virtual machines',
+  'Some of the machines drop',
+  'The servers that lose machines share a part',
+];
+
+/** Per server: does it have the shared part, and which of its twelve machines drop. */
+const SERVERS = [
+  {share: false, down: [0]},
+  {share: true, down: [1, 4, 6, 9, 11]},
+  {share: true, down: [0, 2, 5, 7, 10]},
+  {share: false, down: []},
+  {share: true, down: [2, 4, 7, 9]},
+  {share: false, down: [8]},
+];
+const MACHINES = 12;
+---
+
+<div data-fig="vm" aria-hidden="true" data-captions={JSON.stringify(CAPTIONS)}>
+  <svg viewBox="0 0 300 176">
+    {
+      SERVERS.map((server, s) => (
+        <>
+          <rect data-server x="4" y={6 + s * 28} width="292" height="22" rx="4" />
+          <rect
+            data-part
+            data-share={server.share ? '' : undefined}
+            data-lit={server.share ? '' : undefined}
+            x="11"
+            y={10 + s * 28}
+            width="30"
+            height="14"
+            rx="3"
+          />
+          {Array.from({length: MACHINES}, (_, m) => (
+            <rect
+              data-down={server.down.includes(m) ? '' : undefined}
+              data-lit={server.down.includes(m) ? '' : undefined}
+              x={Number((54 + m * 19.8).toFixed(1))}
+              y={10 + s * 28}
+              width="14"
+              height="14"
+              rx="3"
+            />
+          ))}
+        </>
+      ))
+    }
+  </svg>
+  <p data-result class="mt-[14px] min-h-[26px] text-[17px] text-text-secondary dark:text-text-secondary-dark">
+    {CAPTIONS.at(-1)}
+  </p>
+</div>
+
+<style>
+  svg {
+    display: block;
+    width: 100%;
+  }
+  rect {
+    fill: var(--fig-off);
+    transition: fill 0.7s;
+  }
+  rect[data-server] {
+    fill: none;
+    stroke: var(--fig-line);
+  }
+  rect[data-part] {
+    opacity: 0.55;
+  }
+  rect[data-share][data-lit] {
+    fill: var(--fig-on);
+    opacity: 1;
+  }
+  rect[data-down][data-lit] {
+    fill: var(--fig-ink);
+  }
+</style>

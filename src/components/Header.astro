@@ -20,6 +20,9 @@ const LINKS = [
 const path = Astro.url.pathname;
 const isHome = path === '/';
 const nameClass = 'mr-auto font-bold whitespace-nowrap';
+// Gap and side padding shrink below 390px so the row still fits a 320px screen.
+const rowClass =
+  'mx-auto flex max-w-[1240px] items-center gap-[min(16px,4.2vw)] px-[min(20px,5.2vw)] py-3 text-[16px] desk:gap-7 desk:px-10 desk:text-[18px]';
 ---
 
 <header
@@ -33,11 +36,7 @@ const nameClass = 'mr-auto font-bold whitespace-nowrap';
   ]}
   {...attrs}
 >
-  <!-- Gap and side padding shrink below 390px so the row still fits a 320px screen. -->
-  <nav
-    aria-label="Main"
-    class="mx-auto flex max-w-[1240px] items-center gap-[min(16px,4.2vw)] px-[min(20px,5.2vw)] py-3 text-[16px] desk:gap-7 desk:px-10 desk:text-[18px]"
-  >
+  <nav aria-label="Main" class={rowClass}>
     {
       isHome ? (
         <span class={nameClass}>{NAME}</span>

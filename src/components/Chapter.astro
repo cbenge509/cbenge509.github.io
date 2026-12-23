@@ -1,0 +1,54 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+
+/**
+ * A full-width section with a big heading and text on one side and a figure
+ * on the other. Papers and About are made of these.
+ * @slot default - The text under the heading
+ * @slot figure - The figure beside it
+ * @example
+ * <Chapter id="stim" heading="Memory chips give small warnings." flip={false} tinted>
+ *   <p>Text.</p>
+ *   <MemoryFigure slot="figure" />
+ * </Chapter>
+ */
+interface Props extends HTMLAttributes<'section'> {
+  /** Lets links jump here as #id. */
+  id?: string;
+  heading: string;
+  /** Put the figure first (on the left) on desktop. */
+  flip: boolean;
+  /** Use the tinted background. */
+  tinted: boolean;
+}
+
+const {id, heading, flip, tinted, class: className, ...attrs} = Astro.props;
+// The scroll margin keeps the heading below the header when a link jumps here on a phone.
+const base = 'scroll-mt-4 py-14 desk:scroll-mt-0 desk:py-[88px]';
+---
+
+<section
+  id={id}
+  class:list={[
+    base,
+    tinted && 'bg-surface dark:bg-surface-dark',
+    className,
+  ]}
+  {...attrs}
+>
+  <div
+    class="mx-auto grid max-w-[1240px] items-center gap-7 px-5 desk:grid-cols-2 desk:gap-[88px] desk:px-10"
+  >
+    <div class="[&>p+p]:mt-4">
+      <h2
+        class="mb-6 text-[clamp(30px,3.7vw,52px)] leading-[1.06] tracking-[-0.034em]"
+      >
+        {heading}
+      </h2>
+      <slot />
+    </div>
+    <div class:list={[flip && 'desk:order-first']}>
+      <slot name="figure" />
+    </div>
+  </div>
+</section>

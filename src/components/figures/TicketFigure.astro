@@ -1,0 +1,80 @@
+---
+/**
+ * Ticket-BERT's picture: one ticket hops between three piles as it is edited
+ * and its label keeps up. The page holds the last state, on Firmware;
+ * scripts/figures.ts replays the hops.
+ * @example <TicketFigure />
+ */
+
+/** Steps of the story, in order. The last is the resting state. */
+const CAPTIONS = [
+  'A new ticket comes in',
+  'Server stopped answering overnight.',
+  'Restarted it. Still losing its network connection.',
+  'It started right after the new firmware went on.',
+];
+const LABELS = ['Hardware', 'Network', 'Firmware'];
+
+/** Each pile's center and size. Tickets stack in rows of seven from the floor up. */
+const PILES = [
+  {center: 50, count: 25},
+  {center: 150, count: 32},
+  {center: 250, count: 18},
+];
+const tickets = PILES.flatMap(({center, count}) =>
+  Array.from({length: count}, (_, i) => {
+    const row = Math.floor(i / 7);
+    const inRow = Math.min(7, count - row * 7);
+    return {
+      cx: center + ((i % 7) - (inRow - 1) / 2) * 12,
+      cy: 142 - row * 12,
+    };
+  }),
+);
+---
+
+<div data-fig="ticket" aria-hidden="true" data-captions={JSON.stringify(CAPTIONS)}>
+  <svg viewBox="0 0 300 152">
+    {tickets.map(ticket => <circle r="4.2" cx={ticket.cx} cy={ticket.cy} />)}
+    <circle r="8" data-ticket style="transform:translate(250px,104px)"></circle>
+  </svg>
+  <div class="labels">
+    {
+      LABELS.map((label, i) => (
+        <span data-in={i === LABELS.length - 1 ? '' : undefined}>{label}</span>
+      ))
+    }
+  </div>
+  <p data-result class="text-center mt-[14px] min-h-[26px] text-[17px] text-text-secondary dark:text-text-secondary-dark">
+    {CAPTIONS.at(-1)}
+  </p>
+</div>
+
+<style>
+  svg {
+    display: block;
+    width: 100%;
+  }
+  circle {
+    fill: var(--fig-off);
+  }
+  circle[data-ticket] {
+    fill: var(--fig-on);
+    transition: transform 1.1s cubic-bezier(0.5, 0, 0.2, 1);
+  }
+  .labels {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    text-align: center;
+    margin-top: 12px;
+    font-size: 18px;
+    color: var(--fig-soft);
+  }
+  .labels span {
+    transition: color 0.5s;
+  }
+  .labels span[data-in] {
+    color: var(--fig-on);
+    font-weight: 700;
+  }
+</style>

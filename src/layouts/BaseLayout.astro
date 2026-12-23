@@ -54,8 +54,8 @@ const {
       noIndex={noIndex}
     />
 
-    <!-- Set the theme before first paint: the saved choice, else the system setting. -->
     <script is:inline>
+      // Set the theme before first paint: the saved choice, else the system setting.
       (function () {
         var dark = window.matchMedia('(prefers-color-scheme: dark)').matches;
         try {

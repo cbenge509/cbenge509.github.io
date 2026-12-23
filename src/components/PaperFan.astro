@@ -1,0 +1,86 @@
+---
+import type {HTMLAttributes} from 'astro/types';
+import {Image} from 'astro:assets';
+import type {CollectionEntry} from 'astro:content';
+
+/**
+ * The first pages of the papers, fanned out like a hand of cards.
+ * Hover or focus lifts a page, and a click jumps to its section.
+ * On phones the fan scrolls sideways inside itself.
+ * @example <PaperFan papers={papers} />
+ */
+interface Props extends HTMLAttributes<'nav'> {
+  papers: readonly CollectionEntry<'publications'>[];
+}
+
+const {papers, class: className, ...attrs} = Astro.props;
+---
+
+<nav aria-label="Jump to a paper" class:list={['fan', className]} {...attrs}>
+  {
+    papers.map((paper, i) => (
+      <a href={`#${paper.id}`} class="focus-ring" style={`--i:${i}`}>
+        <Image
+          src={paper.data.firstPage}
+          alt={paper.data.title}
+          widths={[260, 520]}
+          sizes="(min-width: 861px) 260px, 170px"
+          loading="eager"
+        />
+      </a>
+    ))
+  }
+</nav>
+
+<style>
+  .fan {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    overflow-x: auto;
+    margin: 0 -20px;
+    padding: 30px 20px 52px;
+  }
+  /* Pages drop and tilt more the further they are from the middle one. */
+  a {
+    position: relative;
+    flex: 0 0 170px;
+    margin: 0 -22px 0 0;
+    transform: translateY(calc((var(--i) - 2) * (var(--i) - 2) * 5px))
+      rotate(calc((var(--i) - 2) * 3.2deg));
+    transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  a:hover,
+  a:focus-visible {
+    transform: translateY(-14px) rotate(0deg);
+    z-index: 4;
+  }
+  /* The pictures come from a child component, so they carry no scope attribute. */
+  a :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 4px;
+    box-shadow:
+      0 1px 2px #0003,
+      0 10px 28px #0003;
+  }
+  :global(.dark) a :global(img) {
+    filter: brightness(0.82);
+  }
+  :global(.dark) a:hover :global(img) {
+    filter: none;
+  }
+  @media (min-width: 861px) {
+    .fan {
+      justify-content: center;
+      overflow-x: visible;
+      margin: 0;
+      padding: 10px 0 84px;
+    }
+    a {
+      flex-basis: 260px;
+      margin: 0 -34px;
+    }
+  }
+</style>
