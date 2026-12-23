@@ -19,7 +19,7 @@ export default defineConfig({
   reporter: 'html',
 
   use: {
-    baseURL: 'http://localhost:4321',
+    baseURL: process.env.BASE_URL ?? 'http://localhost:4321',
     trace: 'on-first-retry',
     // Reduce motion in tests to avoid flakiness
     reducedMotion: 'reduce',
@@ -40,15 +40,17 @@ export default defineConfig({
     },
   ],
 
-  // Serve the production build before tests.
-  // Astro 7's `astro dev` auto-detaches into a background daemon in non-TTY
-  // contexts, so its foreground process exits early and Playwright's webServer
-  // manager rejects it. `astro preview` stays in the foreground and serves the
-  // built output, which is also more representative of what ships.
-  webServer: {
-    command: 'npm run build && npm run preview',
-    url: 'http://localhost:4321',
-    reuseExistingServer: true,
-    timeout: 120 * 1000,
-  },
+  // Serve the production build before tests, unless BASE_URL points the
+  // tests at a site that is already running (for example the live site).
+  // `astro preview` moves itself to the background when it detects an AI
+  // coding agent, and Playwright then loses track of it. `--ignore-lock`
+  // keeps it in the foreground.
+  webServer: process.env.BASE_URL
+    ? undefined
+    : {
+        command: 'npm run build && npx astro preview --ignore-lock',
+        url: 'http://localhost:4321',
+        reuseExistingServer: true,
+        timeout: 120 * 1000,
+      },
 });
